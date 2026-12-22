@@ -12,13 +12,6 @@ export interface EmptyStateProps {
   className?: string;
 }
 
-const VARIANT_ICON: Record<string, string> = {
-  books: "ri-book-3-line",
-  search: "ri-search-eye-line",
-  review: "ri-quill-pen-line",
-  default: "ri-book-mark-line",
-};
-
 /* Deterministic floating letter fragments (hydration-safe) */
 const EMPTY_STATE_FLOATERS = [
   { id: 0, char: "A", left: 24, delay: 0, duration: 3.4, size: 0.7, offsetY: -72, offsetX: -10, rotate: -6 },
@@ -38,12 +31,9 @@ export function EmptyState({
   title,
   description,
   action,
-  icon,
   variant = "default",
   className = "",
 }: EmptyStateProps) {
-  const iconClass = VARIANT_ICON[variant];
-
   return (
     <m.div
       initial={{ opacity: 0, y: 16 }}
@@ -52,11 +42,12 @@ export function EmptyState({
       transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
       className={`relative flex flex-col items-center justify-center px-6 py-16 text-center overflow-hidden ${className}`}
       style={{
-        background: "rgba(255,255,255,0.45)",
+        background: "var(--glass-base)",
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
         borderRadius: "1.25rem",
-        border: "none",
+        border: "1px solid var(--hairline)",
+        boxShadow: "var(--shadow-float)",
         position: "relative",
       }}
     >
@@ -106,7 +97,7 @@ export function EmptyState({
           className="absolute inset-0 rounded-full"
           style={{
             background:
-              "radial-gradient(circle, rgba(194,225,252,0.6) 0%, transparent 65%)",
+              "radial-gradient(circle, color-mix(in oklch, var(--sky-blob-1) 65%, transparent) 0%, transparent 65%)",
             filter: "blur(10px)",
             transform: "scale(1.5)",
           }}
@@ -268,7 +259,7 @@ function DashedBorder() {
         rx="18"
         ry="18"
         fill="none"
-        stroke="rgba(87,132,230,0.2)"
+        stroke="color-mix(in oklch, var(--border-control) 55%, transparent)"
         strokeWidth="1.5"
         strokeDasharray="8 6"
         initial={{ strokeDashoffset: 0 }}

@@ -4,10 +4,10 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, m } from "framer-motion";
 
 const CURTAIN_COLORS = [
-  "linear-gradient(180deg, rgba(194,225,252,0.92) 0%, rgba(255,253,248,0.5) 100%)",
-  "linear-gradient(180deg, rgba(244,209,255,0.85) 0%, rgba(255,253,248,0.5) 100%)",
-  "linear-gradient(180deg, rgba(255,194,217,0.85) 0%, rgba(255,253,248,0.5) 100%)",
-  "linear-gradient(180deg, rgba(238,242,252,0.92) 0%, rgba(255,255,255,0.6) 100%)",
+  "linear-gradient(180deg, color-mix(in oklch, var(--sky-blob-1) 92%, var(--surface)) 0%, color-mix(in oklch, var(--surface) 55%, transparent) 100%)",
+  "linear-gradient(180deg, color-mix(in oklch, var(--sky-blob-3) 88%, var(--surface)) 0%, color-mix(in oklch, var(--surface) 55%, transparent) 100%)",
+  "linear-gradient(180deg, color-mix(in oklch, var(--sky-blob-2) 88%, var(--surface)) 0%, color-mix(in oklch, var(--surface) 55%, transparent) 100%)",
+  "linear-gradient(180deg, color-mix(in oklch, var(--surface-elev) 92%, var(--sky-blob-1)) 0%, color-mix(in oklch, var(--surface) 55%, transparent) 100%)",
 ];
 
 function hashPath(pathname: string): number {

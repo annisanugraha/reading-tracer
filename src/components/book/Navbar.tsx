@@ -12,7 +12,7 @@ import {
 } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AtmospherePopover } from "@/components/book/AtmospherePopover";
-import { useAtmosphere } from "@/components/providers/AtmosphereProvider";
+import { useAtmosphere, type Phase } from "@/components/providers/AtmosphereProvider";
 
 const ATMOSPHERE_POPOVER_ID = "atmosphere-popover";
 
@@ -26,14 +26,12 @@ const subscribeNoop = () => () => {};
 const getClientHydrated = () => true;
 const getServerHydrated = () => false;
 
-function getGreeting(): { text: string; icon: string } {
-  const h = new Date().getHours();
-  if (h < 5) return { text: "Selamat malam", icon: "ri-moon-foggy-line" };
-  if (h < 11) return { text: "Selamat pagi", icon: "ri-sun-foggy-line" };
-  if (h < 15) return { text: "Selamat siang", icon: "ri-sun-line" };
-  if (h < 18) return { text: "Selamat sore", icon: "ri-sun-cloudy-line" };
-  return { text: "Selamat malam", icon: "ri-moon-foggy-line" };
-}
+const PHASE_GREETINGS: Record<Phase, { text: string; icon: string }> = {
+  pagi: { text: "Selamat pagi", icon: "ri-sun-foggy-line" },
+  siang: { text: "Selamat siang", icon: "ri-sun-line" },
+  senja: { text: "Selamat sore", icon: "ri-sun-cloudy-line" },
+  malam: { text: "Selamat malam", icon: "ri-moon-foggy-line" },
+};
 
 /* Magnetic hover hook */
 function useMagnetic(strength = 0.3) {
@@ -72,7 +70,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const { motionPaused } = useAtmosphere();
+  const { phase, motionPaused } = useAtmosphere();
 
   const closePopover = useCallback(() => setPopoverOpen(false), []);
 
@@ -87,7 +85,7 @@ export function Navbar() {
     getClientHydrated,
     getServerHydrated
   );
-  const greeting = isHydrated ? getGreeting() : null;
+  const greeting = isHydrated ? PHASE_GREETINGS[phase] : null;
 
   return (
     <m.header

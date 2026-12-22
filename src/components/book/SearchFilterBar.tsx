@@ -115,8 +115,7 @@ export function SearchFilterBar({
               border: "1px solid var(--hairline)",
               borderRadius: "9999px",
               padding: "3px",
-              boxShadow:
-                "inset 2px 2px 5px rgba(11,25,87,0.04), inset -1px -1px 3px rgba(255,255,255,0.7)",
+              boxShadow: "var(--shadow-nm-inset)",
             }}
           >
             <LayoutGroup id="sort-pills">
@@ -140,9 +139,8 @@ export function SearchFilterBar({
                         layoutId="sort-pill-active"
                         className="absolute inset-0 rounded-full"
                         style={{
-                          background: "var(--surface)",
-                          boxShadow:
-                            "0 2px 6px rgba(11,25,87,0.08), inset 0 1px 0 rgba(255,255,255,0.9)",
+                          background: "var(--surface-elev)",
+                          boxShadow: "var(--shadow-float)",
                         }}
                         transition={{
                           type: "spring",

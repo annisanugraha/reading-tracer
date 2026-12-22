@@ -81,7 +81,7 @@ export function AtmospherePopover({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: -4 }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute left-0 top-[calc(100%+0.6rem)] z-50 w-[min(18.5rem,calc(100vw-1.5rem))] p-4"
+          className="absolute left-0 top-[calc(100%+0.6rem)] z-50 w-[18.5rem] max-w-[calc(100vw-2rem)] p-4"
           style={{
             transformOrigin: "top left",
             background: "var(--glass-base)",

@@ -79,8 +79,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const marqueeText = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS].join("   ");
-
   return (
     <html
       lang="id"

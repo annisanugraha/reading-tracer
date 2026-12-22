@@ -43,20 +43,19 @@ export function ConfirmDialog({
 
   const isDanger = variant === "danger";
   const iconClass = isDanger ? "ri-delete-bin-3-line" : "ri-question-line";
-  const accentColor = isDanger ? "#E05555" : "var(--blue-soft)";
+  const accentColor = isDanger ? "var(--danger)" : "var(--accent)";
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         className="sm:max-w-sm p-0 overflow-hidden"
         style={{
-          background: "rgba(255,255,255,0.85)",
+          background: "var(--glass-base)",
           backdropFilter: "blur(28px) saturate(1.5)",
           WebkitBackdropFilter: "blur(28px) saturate(1.5)",
-          border: "1px solid rgba(255,255,255,0.95)",
+          border: "1px solid var(--border-control)",
           borderRadius: "1.25rem",
-          boxShadow:
-            "0 24px 70px rgba(11,25,87,0.18), 0 6px 24px rgba(11,25,87,0.08)",
+          boxShadow: "var(--shadow-modal)",
         }}
       >
         <div className="p-7">
@@ -71,8 +70,7 @@ export function ConfirmDialog({
                 background: "var(--paper-soft)",
                 border: "1px solid var(--hairline)",
                 borderRadius: "9999px",
-                boxShadow:
-                  "inset 2px 2px 4px rgba(11,25,87,0.04), inset -1px -1px 3px rgba(255,255,255,0.8)",
+                boxShadow: "var(--shadow-nm-inset)",
               }}
             >
               <i
@@ -112,11 +110,11 @@ export function ConfirmDialog({
               className="btn flex-1"
               style={{
                 padding: "0.7rem 1rem",
-                background: isDanger ? "#E05555" : "var(--navy)",
-                color: "var(--white)",
+                background: isDanger ? "var(--danger)" : "var(--btn-bg)",
+                color: "var(--btn-fg)",
                 boxShadow: isDanger
-                  ? "0 4px 14px rgba(224,85,85,0.25)"
-                  : "0 4px 14px rgba(11,25,87,0.25)",
+                  ? "0 4px 14px color-mix(in oklch, var(--danger) 28%, transparent)"
+                  : "var(--shadow-btn-active)",
               }}
             >
               {isDanger && (
