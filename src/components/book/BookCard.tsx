@@ -1,18 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type MouseEvent } from "react";
-import { m, AnimatePresence } from "framer-motion";
+import { useId, useRef, useState, type PointerEvent } from "react";
+import { m, useReducedMotion } from "framer-motion";
+import { useAtmosphere } from "@/components/providers/AtmosphereProvider";
 import type { BookStatus } from "@/lib/types";
+import { Book3D } from "./Book3D";
+import { GenreBadge } from "./GenreBadge";
 import { StatusBadge } from "./StatusBadge";
 import { RatingStars } from "./RatingStars";
-import { escapeAlt, hitungProgress, inisialJudul } from "@/lib/utils";
+import { hitungProgress } from "@/lib/utils";
 
 export interface BookCardProps {
   cover?: string;
   judul: string;
   penulis: string;
   status: BookStatus;
+  genre?: string[];
   rating?: number;
   progressPercent?: number;
   totalHalaman?: number;
@@ -21,15 +25,24 @@ export interface BookCardProps {
   className?: string;
 }
 
+function useSafeMotionPaused(): boolean {
+  try {
+    return useAtmosphere().motionPaused;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * BookCard v2 — 3D book spine, status ribbon, circular progress ring,
- * "open book" hover micro-animation, magnetic cursor glow.
+ * BookCard v3 — integrates proportional 6-sided Book3D geometry, status & genre badges,
+ * circular progress ring, lazy GPU layer promotion, and reduced-motion support.
  */
 export function BookCard({
   cover,
   judul,
   penulis,
   status,
+  genre,
   rating,
   progressPercent,
   totalHalaman,
@@ -43,47 +56,109 @@ export function BookCard({
       ? hitungProgress({ totalHalaman, halamanTerbaca })
       : undefined);
 
+  const prefersReduced = useReducedMotion();
+  const motionPaused = useSafeMotionPaused();
+  const reduceMotion = Boolean(prefersReduced || motionPaused);
+
   const cardRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isSettling, setIsSettling] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
 
-  const onMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+  const isHoveredRef = useRef(false);
+  const isFocusedRef = useRef(false);
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion) return;
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    el.style.setProperty("--tilt-x", `${y * -3}deg`);
-    el.style.setProperty("--tilt-y", `${x * 5}deg`);
-    el.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
-    el.style.setProperty("--my", `${(y + 0.5) * 100}%`);
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    el.style.setProperty("--mx", `${x * 100}%`);
+    el.style.setProperty("--my", `${y * 100}%`);
   };
 
-  const onMouseLeave = () => {
-    const el = cardRef.current;
-    if (!el) return;
-    el.style.setProperty("--tilt-x", `0deg`);
-    el.style.setProperty("--tilt-y", `0deg`);
-    setIsHovered(false);
+  const handlePointerEnter = () => {
+    isHoveredRef.current = true;
+    setIsHovered(true);
   };
+
+  const handlePointerLeave = () => {
+    isHoveredRef.current = false;
+    setIsHovered(false);
+    if (!reduceMotion && !isFocusedRef.current) {
+      setIsSettling(true);
+    }
+  };
+
+  const handleFocus = () => {
+    isFocusedRef.current = true;
+    setIsFocused(true);
+  };
+
+  const handleBlur = () => {
+    isFocusedRef.current = false;
+    setIsFocused(false);
+    if (!reduceMotion && !isHoveredRef.current) {
+      setIsSettling(true);
+    }
+  };
+
+  const handleAnimationStart = () => {
+    if (!reduceMotion) {
+      setIsAnimating(true);
+    }
+  };
+
+  const handleAnimationComplete = () => {
+    setIsAnimating(false);
+    if (!isHoveredRef.current && !isFocusedRef.current) {
+      setIsSettling(false);
+    }
+  };
+
+  const handleTransitionEnd = () => {
+    if (!isHoveredRef.current && !isFocusedRef.current) {
+      setIsSettling(false);
+    }
+  };
+
+  const isEngaged = isHovered || isFocused;
+  const isCardPromoted =
+    !reduceMotion && (isEngaged || isSettling || isAnimating);
+
+  const visibleGenres = Array.isArray(genre) ? genre.slice(0, 2) : [];
 
   const inner = (
     <m.div
       ref={cardRef}
-      onMouseMove={onMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={onMouseLeave}
-      whileHover={{ y: -4 }}
-      transition={{ type: "spring", stiffness: 220, damping: 22 }}
-      className={`book-tilt group relative flex gap-5 p-4 ${className}`}
+      onPointerMove={handlePointerMove}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onFocus={href ? undefined : handleFocus}
+      onBlur={href ? undefined : handleBlur}
+      onAnimationStart={handleAnimationStart}
+      onAnimationComplete={handleAnimationComplete}
+      onTransitionEnd={handleTransitionEnd}
+      initial={false}
+      animate={reduceMotion ? { y: 0 } : { y: isEngaged ? -4 : 0 }}
+      transition={
+        reduceMotion
+          ? { duration: 0 }
+          : { type: "spring", stiffness: 220, damping: 22 }
+      }
+      className={`group relative flex gap-5 p-4 ${className}`}
       style={{
         background: "var(--surface-elev)",
         border: "1px solid var(--hairline)",
         borderRadius: "1rem",
-        boxShadow: "var(--shadow-float)",
-        transform:
-          "perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))",
-        transition:
-          "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
+        boxShadow: isEngaged ? "var(--shadow-hover)" : "var(--shadow-float)",
+        transition: reduceMotion
+          ? "none"
+          : "box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
+        willChange: isCardPromoted ? "transform" : "auto",
       }}
     >
       {/* Cursor-following specular highlight */}
@@ -111,15 +186,24 @@ export function BookCard({
           className="absolute top-3 right-3 z-20"
           title={`${Math.round(progress)}%`}
         >
-          <CircularProgress value={progress} size={32} />
+          <CircularProgress
+            value={progress}
+            size={32}
+            reduceMotion={reduceMotion}
+          />
         </div>
       )}
 
-      {/* Cover with 3D spine */}
-      <CoverImage
-        src={cover}
+      {/* 6-sided proportional 2.5D book */}
+      <Book3D
+        cover={cover}
         judul={judul}
-        isHovered={isHovered}
+        penulis={penulis}
+        totalHalaman={totalHalaman}
+        size="sm"
+        active={isEngaged}
+        promoting={isCardPromoted}
+        className="shrink-0"
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 justify-center">
@@ -145,8 +229,13 @@ export function BookCard({
           </p>
         </div>
 
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <StatusBadge status={status} />
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StatusBadge status={status} />
+            {visibleGenres.map((g) => (
+              <GenreBadge key={g} nama={g} />
+            ))}
+          </div>
           {status === "selesai" && typeof rating === "number" && rating > 0 && (
             <RatingStars value={rating} readOnly size="sm" />
           )}
@@ -155,15 +244,23 @@ export function BookCard({
         {/* Inline progress text for active reading */}
         {typeof progress === "number" && progress > 0 && (
           <div className="mt-0.5 flex items-center gap-2">
-            <div className="flex-1 h-[2px] rounded-full overflow-hidden" style={{ background: "var(--paper-soft)" }}>
+            <div
+              className="flex-1 h-[2px] rounded-full overflow-hidden"
+              style={{ background: "var(--paper-soft)" }}
+            >
               <m.div
                 className="h-full rounded-full"
                 style={{
-                  background: "linear-gradient(90deg, var(--accent), var(--accent-rose))",
+                  background:
+                    "linear-gradient(90deg, var(--accent), var(--accent-rose))",
                 }}
-                initial={{ width: 0 }}
+                initial={reduceMotion ? false : { width: 0 }}
                 animate={{ width: `${progress}%` }}
-                transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : { duration: 1.4, ease: [0.22, 1, 0.36, 1], delay: 0.2 }
+                }
               />
             </div>
             <span
@@ -191,7 +288,9 @@ export function BookCard({
     return (
       <Link
         href={href}
-        className="block focus:outline-none"
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
         style={{ borderRadius: "1rem" }}
       >
         {inner}
@@ -201,121 +300,18 @@ export function BookCard({
   return inner;
 }
 
-/* ── Cover image with 3D spine ────────────────────────────────── */
-
-const COVER_GRADIENTS = [
-  "linear-gradient(135deg, var(--badge-blue) 0%, var(--sky-blob-1) 100%)",
-  "linear-gradient(135deg, var(--badge-purple) 0%, var(--badge-pink) 100%)",
-  "linear-gradient(135deg, var(--sky-blob-1) 0%, var(--sky-blob-3) 100%)",
-  "linear-gradient(135deg, var(--badge-pink) 0%, var(--sky-blob-2) 100%)",
-  "linear-gradient(135deg, var(--badge-blue) 0%, var(--badge-purple) 100%)",
-];
-
-function CoverImage({
-  src,
-  judul,
-  isHovered,
-}: {
-  src?: string;
-  judul: string;
-  isHovered: boolean;
-}) {
-  const alt = escapeAlt(`Cover buku ${judul}`);
-  const inisial = inisialJudul(judul);
-  const idx = inisial.charCodeAt(0) % COVER_GRADIENTS.length;
-
-  const coverStyle = {
-    borderRadius: "0.6rem",
-    boxShadow: "var(--shadow-cover)",
-  };
-
-  return (
-    <div className="relative flex-shrink-0" style={{ perspective: "600px" }}>
-      {/* 3D spine — darker edge on the left */}
-      <div
-        aria-hidden
-        className="absolute top-1 bottom-1 left-0 w-[6px] z-10"
-        style={{
-          background: "var(--cover-spine-shadow)",
-          borderRadius: "2px 0 0 2px",
-          transform: "translateX(-3px)",
-        }}
-      />
-
-      <m.div
-        animate={{
-          rotateY: isHovered ? 6 : 0,
-        }}
-        transition={{ type: "spring", stiffness: 200, damping: 20 }}
-        style={{ transformOrigin: "left center" }}
-      >
-        {src ? (
-          <div
-            className="relative h-[7.5rem] w-[5.25rem] overflow-hidden"
-            style={coverStyle}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={src}
-              alt={alt}
-              className="h-full w-full object-cover"
-              loading="lazy"
-              onError={(e) => {
-                const t = e.currentTarget;
-                t.style.display = "none";
-              }}
-            />
-            {/* Page peek on hover */}
-            <m.div
-              aria-hidden
-              className="absolute inset-y-0 left-0 w-2"
-              style={{
-                background: "var(--cover-page-peek)",
-              }}
-              animate={{ opacity: isHovered ? 1 : 0 }}
-              transition={{ duration: 0.4 }}
-            />
-          </div>
-        ) : (
-          <div
-            className="relative flex h-[7.5rem] w-[5.25rem] items-center justify-center"
-            style={{
-              background: COVER_GRADIENTS[idx],
-              ...coverStyle,
-            }}
-            aria-label={alt}
-          >
-            <span
-              className="font-display text-2xl font-normal italic"
-              style={{
-                color: "var(--ink)",
-                letterSpacing: "-0.03em",
-              }}
-            >
-              {inisial}
-            </span>
-            {/* Spine hairline */}
-            <span
-              aria-hidden
-              className="absolute left-0 top-1 bottom-1 w-px"
-              style={{ background: "var(--hairline-light)" }}
-            />
-          </div>
-        )}
-      </m.div>
-    </div>
-  );
-}
-
 /* ── Circular Progress Ring ───────────────────────────────────── */
 
 function CircularProgress({
   value,
   size = 32,
+  reduceMotion = false,
 }: {
   value: number;
   size?: number;
+  reduceMotion?: boolean;
 }) {
+  const gradientId = useId();
   const radius = (size - 6) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (value / 100) * circumference;
@@ -328,7 +324,7 @@ function CircularProgress({
       style={{ filter: "var(--shadow-ring-drop)" }}
     >
       <defs>
-        <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+        <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="var(--accent)" />
           <stop offset="100%" stopColor="var(--accent-rose)" />
         </linearGradient>
@@ -346,13 +342,17 @@ function CircularProgress({
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="url(#progress-gradient)"
+        stroke={`url(#${gradientId})`}
         strokeWidth={2.5}
         strokeLinecap="round"
         strokeDasharray={circumference}
-        initial={{ strokeDashoffset: circumference }}
+        initial={reduceMotion ? false : { strokeDashoffset: circumference }}
         animate={{ strokeDashoffset: offset }}
-        transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
+        transition={
+          reduceMotion
+            ? { duration: 0 }
+            : { duration: 1.6, ease: [0.22, 1, 0.36, 1], delay: 0.3 }
+        }
       />
       <text
         x="50%"

@@ -170,6 +170,38 @@
   --specular-highlight: radial-gradient(circle 180px at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--surface-elev) 50%, transparent), transparent 70%);
   --cover-spine-shadow: linear-gradient(90deg, color-mix(in oklch, var(--ink) 14%, transparent), color-mix(in oklch, var(--ink) 3%, transparent));
   --cover-page-peek: linear-gradient(90deg, color-mix(in oklch, var(--surface-elev) 90%, transparent), color-mix(in oklch, var(--surface-elev) 20%, transparent));
+  /* ── Book3D derived material tokens ──────────────────────── */
+  --book-page-bg: color-mix(in oklch, var(--surface-elev) 90%, var(--surface) 10%);
+  --book-page-line: color-mix(in oklch, var(--ink) 14%, transparent);
+  --book-page-shadow: color-mix(in oklch, var(--ink) 16%, transparent);
+  --book-page-top: color-mix(in oklch, var(--surface-elev) 94%, var(--ink) 6%);
+  --book-page-bottom: color-mix(in oklch, var(--surface) 84%, var(--ink) 16%);
+  --book-spine-bg: color-mix(in oklch, var(--ink) 86%, var(--accent) 14%);
+  --book-spine-fg: var(--surface-elev);
+  --book-spine-highlight: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--surface-elev) 22%, transparent) 0%,
+    transparent 28%,
+    color-mix(in oklch, var(--ink) 22%, transparent) 100%
+  );
+  --book-back-bg: color-mix(in oklch, var(--ink) 78%, var(--accent-purple) 22%);
+  --book-cover-crease: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--ink) 18%, transparent) 0px,
+    color-mix(in oklch, var(--surface-elev) 30%, transparent) 3px,
+    color-mix(in oklch, var(--ink) 8%, transparent) 5px,
+    transparent 10px
+  );
+  --book-cover-sheen: linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--surface-elev) 24%, transparent) 0%,
+    transparent 45%
+  );
+  --book-ground-shadow: radial-gradient(
+    ellipse at center,
+    color-mix(in oklch, var(--ink) 20%, transparent) 0%,
+    transparent 70%
+  );
   --modal-backdrop: oklch(0.18 0.045 266 / 0.45);
 
   /* ── Feather-light dual shadows ──────────────────────────── */
@@ -269,6 +301,19 @@
   --shadow-modal:
     0 30px 80px oklch(0.05 0.03 266 / 0.65),
     0 8px 28px oklch(0.05 0.03 266 / 0.45);
+  --book-page-bg: color-mix(in oklch, var(--surface-elev) 82%, var(--ink) 18%);
+  --book-page-line: color-mix(in oklch, var(--surface) 45%, transparent);
+  --book-page-shadow: color-mix(in oklch, var(--surface) 60%, transparent);
+  --book-page-top: color-mix(in oklch, var(--surface-elev) 78%, var(--ink) 22%);
+  --book-page-bottom: color-mix(in oklch, var(--surface) 75%, var(--surface-elev) 25%);
+  --book-spine-bg: color-mix(in oklch, var(--surface-elev) 65%, var(--accent) 35%);
+  --book-spine-fg: var(--ink);
+  --book-back-bg: color-mix(in oklch, var(--surface-elev) 70%, var(--accent-purple) 30%);
+  --book-ground-shadow: radial-gradient(
+    ellipse at center,
+    color-mix(in oklch, var(--surface) 75%, transparent) 0%,
+    transparent 70%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1282,11 +1327,178 @@ textarea {
   mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
 }
 
-/* 3D book cover tilt */
-.book-tilt {
+/* 6-sided proportional 2.5D book geometry (FR-BOOK-01, FR-BOOK-04, FR-BOOK-05) */
+.book3d-stage {
+  --page-clamped: clamp(60, var(--page-count, 250), 1000);
+  --spine-w: calc(14px + (var(--page-clamped) - 60) * (32px / 940));
+  --spine-half: calc(var(--spine-w) / 2);
+  --book-w: 5.25rem;
+  --book-h: 7.5rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+  isolation: isolate;
+  padding-inline: 0.5rem;
+  padding-block: 0.25rem;
+}
+
+.book3d-stage[data-size="md"] {
+  --book-w: 6.5rem;
+  --book-h: 9.5rem;
+}
+
+.book3d-stage[data-size="lg"] {
+  --book-w: 8.5rem;
+  --book-h: 12.5rem;
+}
+
+/* FR-BOOK-04: Never add overflow: hidden, opacity < 1, filter, clip-path, backdrop-filter, perspective, or border-radius here */
+.book3d-object {
+  position: relative;
+  width: var(--book-w);
+  height: var(--book-h);
   transform-style: preserve-3d;
-  perspective: 800px;
-  transition: transform 0.8s var(--ease-whisper);
+  transform-origin: center center;
+}
+
+.book3d-face {
+  position: absolute;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.book3d-face--front {
+  inset: 0;
+  border-radius: 2px 6px 6px 2px;
+  overflow: hidden;
+  transform: translateZ(var(--spine-half));
+  box-shadow: var(--shadow-cover);
+  border: 1px solid var(--hairline);
+}
+
+.book3d-face--spine {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--spine-w);
+  border-radius: 2px 0 0 2px;
+  overflow: hidden;
+  background-color: var(--book-spine-bg);
+  background-image: var(--book-spine-highlight);
+  color: var(--book-spine-fg);
+  transform: translateX(calc(var(--spine-half) * -1)) rotateY(-90deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book3d-face--pages {
+  top: 2px;
+  bottom: 2px;
+  right: 2px;
+  width: var(--spine-w);
+  background-color: var(--book-page-bg);
+  background-image:
+    linear-gradient(
+      90deg,
+      var(--book-page-shadow) 0%,
+      transparent 16%,
+      transparent 84%,
+      var(--book-page-shadow) 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--book-page-bg) 0px,
+      var(--book-page-bg) 2px,
+      var(--book-page-line) 2px,
+      var(--book-page-line) 3px
+    );
+  transform: translateX(var(--spine-half)) rotateY(90deg);
+}
+
+.book3d-face--back {
+  inset: 0;
+  border-radius: 6px 2px 2px 6px;
+  overflow: hidden;
+  background-color: var(--book-back-bg);
+  border: 1px solid var(--hairline);
+  transform: rotateY(180deg) translateZ(var(--spine-half));
+}
+
+.book3d-face--top {
+  top: 2px;
+  left: 0;
+  right: 2px;
+  height: var(--spine-w);
+  background-color: var(--book-page-top);
+  background-image:
+    linear-gradient(
+      180deg,
+      var(--book-page-shadow) 0%,
+      transparent 20%,
+      transparent 82%,
+      var(--book-page-shadow) 100%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      var(--book-page-top) 0px,
+      var(--book-page-top) 2px,
+      var(--book-page-line) 2px,
+      var(--book-page-line) 3px
+    );
+  transform: translateY(calc(var(--spine-half) * -1)) rotateX(90deg);
+}
+
+.book3d-face--bottom {
+  bottom: 2px;
+  left: 0;
+  right: 2px;
+  height: var(--spine-w);
+  background-color: var(--book-page-bottom);
+  background-image:
+    linear-gradient(
+      180deg,
+      var(--book-page-shadow) 0%,
+      transparent 20%,
+      transparent 82%,
+      var(--book-page-shadow) 100%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      var(--book-page-bottom) 0px,
+      var(--book-page-bottom) 2px,
+      var(--book-page-line) 2px,
+      var(--book-page-line) 3px
+    );
+  transform: translateY(var(--spine-half)) rotateX(-90deg);
+}
+
+.book3d-shadow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -0.15rem;
+  height: 0.7rem;
+  border-radius: 9999px;
+  background: var(--book-ground-shadow);
+  pointer-events: none;
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book3d-object {
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+}
+
+html[data-motion="paused"] .book3d-object {
+  transform: none !important;
+  transition: none !important;
+  will-change: auto !important;
 }
 
 /* Number ticker container */
