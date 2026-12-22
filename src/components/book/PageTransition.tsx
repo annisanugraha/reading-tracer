@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 
 const CURTAIN_COLORS = [
   "linear-gradient(180deg, rgba(194,225,252,0.92) 0%, rgba(255,253,248,0.5) 100%)",
@@ -33,7 +33,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
   return (
     <AnimatePresence mode="wait">
-      <motion.div
+      <m.div
         key={pathname}
         initial={{ opacity: 0, y: 16, scale: 0.995 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -45,7 +45,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
         className="flex flex-1 flex-col"
       >
         {/* Curtain veil — slide down with random palette color */}
-        <motion.div
+        <m.div
           aria-hidden
           initial={{ scaleY: 1 }}
           animate={{ scaleY: 0 }}
@@ -58,7 +58,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
           className="pointer-events-none fixed inset-0 z-[60]"
         />
         {children}
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }

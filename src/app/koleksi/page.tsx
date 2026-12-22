@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useBooks } from "@/hooks/useBooks";
 import {
   BookCard,
@@ -28,13 +28,13 @@ function KoleksiFallback() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
       <div className="flex flex-col items-center gap-3">
-        <motion.div
+        <m.div
           animate={{ rotate: 360 }}
           transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
           className="h-7 w-7 rounded-full"
           style={{
-            border: "1.5px solid rgba(87,132,230,0.15)",
-            borderTopColor: "var(--blue-soft)",
+            border: "1.5px solid var(--hairline-strong)",
+            borderTopColor: "var(--accent)",
           }}
         />
         <p className="label-meta opacity-70">Memuat koleksi…</p>
@@ -136,7 +136,7 @@ function KoleksiContent() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-3 pb-24 pt-28 sm:px-6">
       {/* ── Header ─────────────────────────────────────────── */}
-      <motion.header
+      <m.header
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
@@ -159,7 +159,7 @@ function KoleksiContent() {
               : `${filtered.length} dari ${books.length} buku ditampilkan`}
           </p>
         </div>
-        <motion.button
+        <m.button
           type="button"
           onClick={() => setShowAdd(true)}
           whileHover={{ y: -1 }}
@@ -169,8 +169,8 @@ function KoleksiContent() {
         >
           <i className="ri-add-line" style={{ fontSize: "1.1rem" }} />
           Tambah Buku
-        </motion.button>
-      </motion.header>
+        </m.button>
+      </m.header>
 
       {/* ── Filter bar ─────────────────────────────────────── */}
       <SearchFilterBar
@@ -226,7 +226,7 @@ function KoleksiContent() {
           }
         />
       ) : (
-        <motion.div
+        <m.div
           initial="hidden"
           animate="show"
           variants={{
@@ -237,7 +237,7 @@ function KoleksiContent() {
         >
           <AnimatePresence mode="popLayout">
             {filtered.map((b) => (
-              <motion.div
+              <m.div
                 key={b.id}
                 layout
                 variants={{
@@ -265,7 +265,7 @@ function KoleksiContent() {
                   halamanTerbaca={b.halamanTerbaca}
                   href={`/koleksi/${b.id}`}
                 />
-                <motion.button
+                <m.button
                   type="button"
                   onClick={() => setPendingDeleteId(b.id)}
                   aria-label={`Hapus buku ${b.judul}`}
@@ -273,7 +273,7 @@ function KoleksiContent() {
                   whileHover={{ scale: 1.05 }}
                   className="btn-icon absolute right-4 top-4 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                   style={{
-                    color: "#E05555",
+                    color: "var(--danger)",
                     width: "2rem",
                     height: "2rem",
                   }}
@@ -283,11 +283,11 @@ function KoleksiContent() {
                     className="ri-delete-bin-3-line"
                     style={{ fontSize: "0.95rem" }}
                   />
-                </motion.button>
-              </motion.div>
+                </m.button>
+              </m.div>
             ))}
           </AnimatePresence>
-        </motion.div>
+        </m.div>
       )}
 
       {/* ── Back link ──────────────────────────────────────── */}
@@ -332,9 +332,14 @@ interface ModalProps {
   open: boolean;
 }
 
+const emptySubscribe = () => () => {};
+
 function Modal({ title, onClose, children, open }: ModalProps) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -350,14 +355,14 @@ function Modal({ title, onClose, children, open }: ModalProps) {
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4 }}
           className="fixed inset-0 z-[100] flex items-center justify-center px-4 py-8"
           style={{
-            background: "rgba(11,25,87,0.35)",
+            background: "var(--modal-backdrop)",
             backdropFilter: "blur(14px)",
             WebkitBackdropFilter: "blur(14px)",
           }}
@@ -366,7 +371,7 @@ function Modal({ title, onClose, children, open }: ModalProps) {
           aria-modal="true"
           aria-label={title}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.94, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -378,13 +383,12 @@ function Modal({ title, onClose, children, open }: ModalProps) {
             }}
             className="relative w-full max-w-lg overflow-hidden"
             style={{
-              background: "rgba(255,255,255,0.92)",
+              background: "var(--glass-base)",
               backdropFilter: "blur(36px) saturate(1.6)",
               WebkitBackdropFilter: "blur(36px) saturate(1.6)",
               borderRadius: "1.25rem",
-              border: "1px solid rgba(255,255,255,0.95)",
-              boxShadow:
-                "0 30px 80px rgba(11,25,87,0.22), 0 8px 28px rgba(11,25,87,0.08)",
+              border: "1px solid var(--border-control)",
+              boxShadow: "var(--shadow-modal)",
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -396,7 +400,7 @@ function Modal({ title, onClose, children, open }: ModalProps) {
                 <div className="eyebrow mb-1.5">New</div>
                 <h2
                   className="font-display text-[1.2rem] font-normal tracking-tight"
-                  style={{ color: "var(--navy)" }}
+                  style={{ color: "var(--ink)" }}
                 >
                   {title}
                 </h2>
@@ -413,8 +417,8 @@ function Modal({ title, onClose, children, open }: ModalProps) {
             <div className="max-h-[68vh] overflow-y-auto px-7 py-6 no-scrollbar">
               {children}
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>,
     document.body

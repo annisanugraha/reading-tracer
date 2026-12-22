@@ -7,7 +7,7 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { m, useInView, AnimatePresence } from "framer-motion";
 
 export interface StatCardProps {
   label: string;
@@ -36,24 +36,23 @@ export function StatCard({
   const [isHovered, setIsHovered] = useState(false);
 
   const accentBg: Record<string, string> = {
-    blue: "linear-gradient(135deg, rgba(194,225,252,0.7) 0%, rgba(255,255,255,0.95) 100%)",
-    pink: "linear-gradient(135deg, rgba(255,194,217,0.7) 0%, rgba(255,255,255,0.95) 100%)",
-    pale: "linear-gradient(135deg, rgba(194,225,252,0.55) 0%, rgba(244,209,255,0.45) 100%)",
-    mauve:
-      "linear-gradient(135deg, rgba(244,209,255,0.7) 0%, rgba(255,255,255,0.95) 100%)",
-    mute: "linear-gradient(135deg, rgba(238,242,252,0.9) 0%, rgba(255,255,255,0.95) 100%)",
+    blue: "linear-gradient(135deg, var(--badge-blue) 0%, var(--surface-elev) 100%)",
+    pink: "linear-gradient(135deg, var(--badge-pink) 0%, var(--surface-elev) 100%)",
+    pale: "linear-gradient(135deg, var(--badge-blue) 0%, var(--badge-purple) 100%)",
+    mauve: "linear-gradient(135deg, var(--badge-purple) 0%, var(--surface-elev) 100%)",
+    mute: "linear-gradient(135deg, var(--surface) 0%, var(--surface-elev) 100%)",
   };
 
   const accentColor: Record<string, string> = {
-    blue: "var(--blue-soft)",
-    pink: "var(--pink-soft)",
-    pale: "var(--blue-light)",
-    mauve: "#a855a8",
-    mute: "var(--ink-light)",
+    blue: "var(--accent)",
+    pink: "var(--accent-rose)",
+    pale: "var(--accent)",
+    mauve: "var(--accent-purple)",
+    mute: "var(--ink-mid)",
   };
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 260, damping: 20 }}
@@ -68,7 +67,7 @@ export function StatCard({
       }}
     >
       {/* Animated border reveal — draws itself when card enters viewport */}
-      <motion.span
+      <m.span
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
@@ -87,38 +86,36 @@ export function StatCard({
         aria-hidden
         className="absolute top-0 left-6 right-6 h-px"
         style={{
-          background:
-            "linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent)",
+          background: "var(--top-highlight-line)",
         }}
       />
 
       {/* Icon bubble — morphs on hover */}
-      <motion.div
+      <m.div
         whileHover={{ scale: 1.08, rotate: -6 }}
         transition={{ type: "spring", stiffness: 320, damping: 18 }}
         className="mb-3 inline-flex h-9 w-9 items-center justify-center"
         style={{
-          background: "rgba(255,255,255,0.7)",
-          border: "1px solid rgba(255,255,255,0.9)",
+          background: "var(--surface-elev)",
+          border: "1px solid var(--border-control)",
           borderRadius: "10px",
-          boxShadow:
-            "0 2px 6px rgba(11,25,87,0.06), inset 0 1px 0 rgba(255,255,255,1)",
+          boxShadow: "var(--shadow-float)",
         }}
       >
         <i
           className={isHovered ? icon.replace("-line", "-fill") : icon}
           style={{
             fontSize: "1.05rem",
-            color: "var(--navy)",
+            color: "var(--ink)",
             transition: "all 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         />
-      </motion.div>
+      </m.div>
 
       {/* Odometer value */}
       <div
         className="num-ticker font-display text-[2.2rem] font-normal leading-none tracking-tight"
-        style={{ color: "var(--navy)" }}
+        style={{ color: "var(--ink)" }}
       >
         <OdometerValue value={value} active={inView} />
       </div>
@@ -130,7 +127,7 @@ export function StatCard({
       {hint && (
         <div
           className="mt-1 font-display text-[0.78rem] italic"
-          style={{ color: "var(--ink-light)" }}
+          style={{ color: "var(--ink-mid)" }}
         >
           {hint}
         </div>
@@ -140,7 +137,7 @@ export function StatCard({
       <AnimatePresence>
         {isHovered && <SparkleParticles color={accentColor[accent]} />}
       </AnimatePresence>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -262,28 +259,30 @@ function RollingDigit({ digit }: { digit: number }) {
 
 /* ── Sparkle Particles ──────────────────────────────────────── */
 
-function SparkleParticles({ color }: { color: string }) {
-  const particles = Array.from({ length: 6 }, (_, i) => ({
-    id: i,
-    left: `${15 + Math.random() * 70}%`,
-    delay: Math.random() * 0.5,
-    size: 2 + Math.random() * 3,
-  }));
+const SPARKLE_PARTICLES = [
+  { id: 0, left: "18%", delay: 0.05, size: 3, offsetY: -28, duration: 0.9 },
+  { id: 1, left: "34%", delay: 0.18, size: 4, offsetY: -36, duration: 1.05 },
+  { id: 2, left: "50%", delay: 0.32, size: 2.5, offsetY: -24, duration: 0.85 },
+  { id: 3, left: "64%", delay: 0.12, size: 4.5, offsetY: -34, duration: 1.1 },
+  { id: 4, left: "78%", delay: 0.26, size: 3, offsetY: -30, duration: 0.95 },
+  { id: 5, left: "42%", delay: 0.4, size: 2.5, offsetY: -22, duration: 1.0 },
+];
 
+function SparkleParticles({ color }: { color: string }) {
   return (
     <>
-      {particles.map((p) => (
-        <motion.span
+      {SPARKLE_PARTICLES.map((p) => (
+        <m.span
           key={p.id}
           initial={{ opacity: 0, y: 0, scale: 0 }}
           animate={{
             opacity: [0, 1, 0],
-            y: [0, -20 - Math.random() * 20],
+            y: [0, p.offsetY],
             scale: [0, 1, 0.3],
           }}
           exit={{ opacity: 0 }}
           transition={{
-            duration: 0.8 + Math.random() * 0.4,
+            duration: p.duration,
             delay: p.delay,
             ease: [0.22, 1, 0.36, 1],
           }}

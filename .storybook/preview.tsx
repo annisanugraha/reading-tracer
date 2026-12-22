@@ -1,7 +1,15 @@
 import type { Preview } from '@storybook/nextjs-vite'
+import { MotionProvider } from '../src/components/providers/MotionProvider'
 import '../src/app/globals.css'
 
 const preview: Preview = {
+  decorators: [
+    (Story) => (
+      <MotionProvider>
+        <Story />
+      </MotionProvider>
+    ),
+  ],
   parameters: {
     controls: {
       matchers: {

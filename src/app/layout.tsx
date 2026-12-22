@@ -4,6 +4,34 @@ import "./globals.css";
 import { Navbar } from "@/components/book/Navbar";
 import { CursorGlow } from "@/components/book/CursorGlow";
 import { PageTransition } from "@/components/book/PageTransition";
+import { AtmosphereProvider } from "@/components/providers/AtmosphereProvider";
+import { MotionProvider } from "@/components/providers/MotionProvider";
+
+const ANTI_FOUC_SCRIPT = `
+(function () {
+  try {
+    var root = document.documentElement;
+    var override = window.localStorage.getItem('atelier-phase-override');
+    var valid = override === 'pagi' || override === 'siang' || override === 'senja' || override === 'malam';
+    var phase;
+    if (valid) {
+      phase = override;
+    } else {
+      var h = new Date().getHours();
+      if (h >= 5 && h < 11) phase = 'pagi';
+      else if (h >= 11 && h < 16) phase = 'siang';
+      else if (h >= 16 && h < 19) phase = 'senja';
+      else phase = 'malam';
+    }
+    root.dataset.phase = phase;
+    if (window.localStorage.getItem('atelier-motion') === 'paused') {
+      root.dataset.motion = 'paused';
+    } else {
+      delete root.dataset.motion;
+    }
+  } catch (e) {}
+})();
+`;
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -60,16 +88,21 @@ export default function RootLayout({
       suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: ANTI_FOUC_SCRIPT }} />
+      </head>
       <body
         className="min-h-screen flex flex-col antialiased"
         suppressHydrationWarning
       >
-        <CursorGlow />
-        <Navbar />
-        <main className="relative z-10 flex w-full flex-1 flex-col">
-          <PageTransition>{children}</PageTransition>
-        </main>
-        <footer className="relative z-10 px-3 py-10 sm:px-6 overflow-hidden">
+        <MotionProvider>
+          <AtmosphereProvider>
+          <CursorGlow />
+          <Navbar />
+          <main className="relative z-10 flex w-full flex-1 flex-col">
+            <PageTransition>{children}</PageTransition>
+          </main>
+          <footer className="relative z-10 px-3 py-10 sm:px-6 overflow-hidden">
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 text-center">
             {/* Ornamental gradient line */}
             <div className="ornament-line w-24" />
@@ -108,6 +141,8 @@ export default function RootLayout({
             </p>
           </div>
         </footer>
+        </AtmosphereProvider>
+        </MotionProvider>
       </body>
     </html>
   );

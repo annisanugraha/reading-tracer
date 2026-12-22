@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 export interface RatingStarsProps {
   value: number;
@@ -55,7 +55,7 @@ export function RatingStars({
         const filled = display >= idx;
         const half = !filled && display >= idx - 0.5;
         return (
-          <motion.button
+          <m.button
             key={i}
             type="button"
             disabled={readOnly}
@@ -111,7 +111,7 @@ export function RatingStars({
               </defs>
               <path d={STAR_PATH} />
             </svg>
-          </motion.button>
+          </m.button>
         );
       })}
     </div>

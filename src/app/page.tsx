@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  motion,
+  m,
   useMotionValue,
   useSpring,
   useScroll,
@@ -89,14 +89,14 @@ function FloatingWords() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
       {FLOATING_WORDS.map((word, i) => (
-        <motion.span
+        <m.span
           key={i}
           className="absolute font-display italic select-none"
           style={{
             left: `${10 + (i * 12) % 80}%`,
             top: `${15 + (i * 17) % 65}%`,
             fontSize: `${1.5 + (i % 3) * 0.8}rem`,
-            color: i % 2 === 0 ? "var(--blue-soft)" : "var(--pink-soft)",
+            color: i % 2 === 0 ? "var(--accent)" : "var(--accent-rose)",
             opacity: 0,
           }}
           animate={{
@@ -112,7 +112,7 @@ function FloatingWords() {
           }}
         >
           {word}
-        </motion.span>
+        </m.span>
       ))}
     </div>
   );
@@ -127,9 +127,9 @@ function SvgFlourish() {
       fill="none"
       aria-hidden
     >
-      <motion.path
+      <m.path
         d="M10 12 Q50 2 100 12 Q150 22 190 12"
-        stroke="var(--blue-soft)"
+        stroke="var(--accent)"
         strokeWidth="0.8"
         strokeLinecap="round"
         fill="none"
@@ -137,11 +137,11 @@ function SvgFlourish() {
         animate={{ pathLength: 1, opacity: 1 }}
         transition={{ duration: 2, delay: 1.5, ease: [0.22, 1, 0.36, 1] }}
       />
-      <motion.circle
+      <m.circle
         cx="100"
         cy="12"
         r="2"
-        fill="var(--pink-soft)"
+        fill="var(--decor-pink)"
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 2.5, type: "spring", stiffness: 300, damping: 20 }}
@@ -164,7 +164,7 @@ function AnimatedLine({
 }) {
   const words = text.split(" ");
   return (
-    <motion.span
+    <m.span
       className={`block ${className}`}
       style={style}
       initial="hidden"
@@ -179,17 +179,17 @@ function AnimatedLine({
       {words.map((word, wi) => (
         <span key={wi} className="inline-block mr-[0.25em]">
           {word.split("").map((char, ci) => (
-            <motion.span
+            <m.span
               key={ci}
               className="inline-block"
               variants={charVariant}
             >
               {char}
-            </motion.span>
+            </m.span>
           ))}
         </span>
       ))}
-    </motion.span>
+    </m.span>
   );
 }
 
@@ -221,13 +221,13 @@ export default function DashboardPage() {
   if (!siap) {
     return (
       <div className="flex min-h-[80vh] flex-col items-center justify-center gap-5">
-        <motion.div
+        <m.div
           animate={{ rotate: 360 }}
           transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
           className="h-7 w-7 rounded-full"
           style={{
-            border: "1.5px solid rgba(87,132,230,0.15)",
-            borderTopColor: "var(--blue-soft)",
+            border: "1.5px solid var(--hairline-strong)",
+            borderTopColor: "var(--accent)",
           }}
         />
         <p className="label-meta opacity-70">
@@ -264,14 +264,14 @@ export default function DashboardPage() {
               </>
             }
           />
-          <motion.div
+          <m.div
             variants={stagger()}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-80px" }}
             className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
           >
-            <motion.div variants={itemSpring}>
+            <m.div variants={itemSpring}>
               <StatCard
                 label="Total Buku"
                 value={statistik.total}
@@ -279,8 +279,8 @@ export default function DashboardPage() {
                 icon="ri-book-shelf-line"
                 accent="pale"
               />
-            </motion.div>
-            <motion.div variants={itemSpring}>
+            </m.div>
+            <m.div variants={itemSpring}>
               <StatCard
                 label="Sedang Dibaca"
                 value={statistik.sedang}
@@ -288,8 +288,8 @@ export default function DashboardPage() {
                 icon="ri-book-open-line"
                 accent="blue"
               />
-            </motion.div>
-            <motion.div variants={itemSpring}>
+            </m.div>
+            <m.div variants={itemSpring}>
               <StatCard
                 label="Selesai"
                 value={statistik.selesai}
@@ -297,8 +297,8 @@ export default function DashboardPage() {
                 icon="ri-checkbox-circle-line"
                 accent="pink"
               />
-            </motion.div>
-            <motion.div variants={itemSpring}>
+            </m.div>
+            <m.div variants={itemSpring}>
               <StatCard
                 label="Halaman Dibaca"
                 value={statistik.totalHalamanDibaca}
@@ -306,8 +306,8 @@ export default function DashboardPage() {
                 icon="ri-file-text-line"
                 accent="mauve"
               />
-            </motion.div>
-            <motion.div
+            </m.div>
+            <m.div
               variants={itemSpring}
               className="col-span-2 sm:col-span-1"
             >
@@ -326,8 +326,8 @@ export default function DashboardPage() {
                 icon="ri-star-half-line"
                 accent="mute"
               />
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         </section>
 
         {/* ════ SEDANG DIBACA ══════════════════════════════ */}
@@ -355,7 +355,7 @@ export default function DashboardPage() {
               }
             />
           ) : (
-            <motion.div
+            <m.div
               variants={stagger()}
               initial="hidden"
               whileInView="show"
@@ -363,7 +363,7 @@ export default function DashboardPage() {
               className="grid grid-cols-1 gap-3 md:grid-cols-2"
             >
               {sedangDibaca.map((b) => (
-                <motion.div key={b.id} variants={itemSpring}>
+                <m.div key={b.id} variants={itemSpring}>
                   <BookCard
                     cover={b.coverUrl}
                     judul={b.judul}
@@ -373,9 +373,9 @@ export default function DashboardPage() {
                     halamanTerbaca={b.halamanTerbaca}
                     href={`/koleksi/${b.id}`}
                   />
-                </motion.div>
+                </m.div>
               ))}
-            </motion.div>
+            </m.div>
           )}
         </section>
 
@@ -398,7 +398,7 @@ export default function DashboardPage() {
               description="Setelah menandai sebuah buku Selesai dan menulis review, buku akan muncul di sini."
             />
           ) : (
-            <motion.div
+            <m.div
               variants={stagger(0.05)}
               initial="hidden"
               whileInView="show"
@@ -406,7 +406,7 @@ export default function DashboardPage() {
               className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"
             >
               {baruSelesai.map((b) => (
-                <motion.div key={b.id} variants={itemSpring}>
+                <m.div key={b.id} variants={itemSpring}>
                   <BookCard
                     cover={b.coverUrl}
                     judul={b.judul}
@@ -415,9 +415,9 @@ export default function DashboardPage() {
                     rating={b.review?.rating}
                     href={`/koleksi/${b.id}`}
                   />
-                </motion.div>
+                </m.div>
               ))}
-            </motion.div>
+            </m.div>
           )}
         </section>
       </div>
@@ -462,7 +462,7 @@ function HeroSection({
   }, [mx, my]);
 
   return (
-    <motion.section
+    <m.section
       ref={heroRef}
       className="relative mb-16 flex w-full flex-col overflow-hidden sm:mb-20"
       style={{
@@ -482,14 +482,14 @@ function HeroSection({
         style={{
           borderRadius: "1.5rem",
           background:
-            "linear-gradient(150deg, rgba(194,225,252,0.4) 0%, rgba(255,255,255,0.85) 45%, rgba(244,209,255,0.4) 100%)",
+            "linear-gradient(150deg, color-mix(in oklch, var(--sky-blob-1) 45%, transparent) 0%, color-mix(in oklch, var(--surface-elev) 85%, transparent) 45%, color-mix(in oklch, var(--sky-blob-3) 45%, transparent) 100%)",
         }}
       >
         {/* Floating literary words */}
         <FloatingWords />
 
         {/* Morphing blobs with multi-layer parallax */}
-        <motion.div
+        <m.div
           aria-hidden
           style={{ x: smx, y: smy }}
           className="blob-a morph-shape absolute -right-32 -top-24 h-[22rem] w-[22rem]"
@@ -498,13 +498,13 @@ function HeroSection({
             className="h-full w-full"
             style={{
               background:
-                "radial-gradient(circle, rgba(194,225,252,0.55) 0%, transparent 65%)",
+                "radial-gradient(circle, var(--sky-blob-1) 0%, transparent 65%)",
               filter: "blur(50px)",
               borderRadius: "inherit",
             }}
           />
-        </motion.div>
-        <motion.div
+        </m.div>
+        <m.div
           aria-hidden
           style={{
             x: useTransform(smx, (v) => v * -0.6),
@@ -516,15 +516,15 @@ function HeroSection({
             className="h-full w-full"
             style={{
               background:
-                "radial-gradient(circle, rgba(255,194,217,0.45) 0%, transparent 65%)",
+                "radial-gradient(circle, var(--sky-blob-2) 0%, transparent 65%)",
               filter: "blur(60px)",
               borderRadius: "inherit",
             }}
           />
-        </motion.div>
+        </m.div>
 
         {/* Third subtle blob */}
-        <motion.div
+        <m.div
           aria-hidden
           style={{
             x: useTransform(smx, (v) => v * 0.4),
@@ -536,18 +536,18 @@ function HeroSection({
             className="h-full w-full"
             style={{
               background:
-                "radial-gradient(circle, rgba(244,209,255,0.3) 0%, transparent 60%)",
+                "radial-gradient(circle, var(--sky-blob-3) 0%, transparent 60%)",
               filter: "blur(50px)",
               borderRadius: "inherit",
             }}
           />
-        </motion.div>
+        </m.div>
       </div>
 
       {/* Hero content — vertically centered */}
       <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center px-3 pb-5 pt-8 text-center sm:pb-7 sm:pt-10">
         {/* Top badge */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 12, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{
@@ -557,29 +557,29 @@ function HeroSection({
           }}
           className="mb-4 inline-flex items-center gap-2 px-3.5 py-1.5"
           style={{
-            background: "rgba(255,255,255,0.65)",
+            background: "var(--glass-base)",
             backdropFilter: "blur(12px)",
             WebkitBackdropFilter: "blur(12px)",
-            border: "1px solid rgba(255,255,255,0.9)",
+            border: "1px solid var(--border-control)",
             borderRadius: "9999px",
-            boxShadow: "0 2px 8px rgba(11,25,87,0.05)",
+            boxShadow: "var(--shadow-float)",
           }}
         >
           <span
             className="h-1.5 w-1.5 rounded-full"
             style={{
-              background: "var(--pink-hot)",
+              background: "var(--decor-pink)",
               animation: "pulse-soft 2.4s ease-in-out infinite",
             }}
             aria-hidden
           />
           <span
             className="label-meta"
-            style={{ fontSize: "0.6rem", color: "var(--navy)" }}
+            style={{ fontSize: "0.6rem", color: "var(--ink)" }}
           >
             Reading Atelier · {new Date().getFullYear()}
           </span>
-        </motion.div>
+        </m.div>
 
         {/* H1 — per-character animation for key words */}
         <h1
@@ -592,9 +592,9 @@ function HeroSection({
           <span className="block">
             <AnimatedLine text="kecil untuk" delay={0.5} className="inline" />
             {" "}
-            <motion.em
+            <m.em
               className="font-display italic inline-block"
-              style={{ color: "var(--pink-soft)" }}
+              style={{ color: "var(--accent-rose)" }}
               initial={{ opacity: 0, y: 20, scale: 1.1 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{
@@ -605,14 +605,14 @@ function HeroSection({
               }}
             >
               buku-buku
-            </motion.em>
+            </m.em>
           </span>
           <span className="block">
             <AnimatedLine text="yang pernah kamu" delay={0.7} className="inline" />
             {" "}
-            <motion.em
+            <m.em
               className="font-display italic inline-block"
-              style={{ color: "var(--blue-soft)" }}
+              style={{ color: "var(--accent)" }}
               initial={{ opacity: 0, y: 20, rotate: -4 }}
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               transition={{
@@ -623,18 +623,18 @@ function HeroSection({
               }}
             >
               sentuh
-            </motion.em>
-            <motion.span
+            </m.em>
+            <m.span
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1.2 }}
             >
               .
-            </motion.span>
+            </m.span>
           </span>
         </h1>
 
-        <motion.p
+        <m.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
@@ -647,9 +647,9 @@ function HeroSection({
         >
           Catat koleksi, lacak progress, dan tulis review pribadimu — semua
           tersimpan rapi di atelier kecilmu sendiri.
-        </motion.p>
+        </m.p>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
@@ -673,13 +673,13 @@ function HeroSection({
             />
             Lihat Review
           </Link>
-        </motion.div>
+        </m.div>
 
 
 
         {/* SVG flourish */}
         <SvgFlourish />
       </div>
-    </motion.section>
+    </m.section>
   );
 }

@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 export default function NotFound() {
   return (
     <div className="flex flex-1 w-full flex-col items-center justify-center px-4 pt-32 pb-4 text-center">
-      <motion.div
+      <m.div
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -17,28 +17,28 @@ export default function NotFound() {
           className="heading-display mb-4 text-balance flex gap-2"
           style={{ fontSize: "clamp(4rem, 12vw, 8rem)", color: "var(--navy)", lineHeight: 1 }}
         >
-          <motion.span 
+          <m.span 
             className="inline-block"
             animate={{ y: [0, -10, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           >
             4
-          </motion.span>
-          <motion.span 
+          </m.span>
+          <m.span 
             className="inline-block"
             style={{ color: "var(--pink-soft)" }}
             animate={{ y: [0, -15, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.2 }}
           >
             0
-          </motion.span>
-          <motion.span 
+          </m.span>
+          <m.span 
             className="inline-block"
             animate={{ y: [0, -10, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
           >
             4
-          </motion.span>
+          </m.span>
         </h1>
         
         <p 
@@ -48,7 +48,7 @@ export default function NotFound() {
           Lembaran yang kamu cari sepertinya terlepas dari jilidnya, atau tidak pernah diletakkan di rak ini.
         </p>
         
-        <motion.div
+        <m.div
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.97 }}
         >
@@ -56,8 +56,8 @@ export default function NotFound() {
             <i className="ri-arrow-left-line mr-2" />
             Kembali ke Atelier
           </Link>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </div>
   );
 }

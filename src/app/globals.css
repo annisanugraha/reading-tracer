@@ -3,95 +3,294 @@
 @import "shadcn/tailwind.css";
 @import "remixicon/fonts/remixicon.css";
 
+@custom-variant dark (&:where([data-phase=malam], [data-phase=malam] *));
+
 /* ================================================================
-   ATELIER LIBRARY — DESIGN SYSTEM v2
-   Inspired by evangeline.design
-   Airy Neumorphism · Feather-light Shadows · Hairline Elements
-   Low-Density UI · Ethereal Tactility · Kinetic Typography
+   ATELIER LIBRARY — DESIGN SYSTEM v3 (OKLCH 4 Fase)
+   Hybrid Airy Neumorphism · @property Transitions · WCAG AA/AAA
+   Single Source of Truth: 20 token semantik × 4 fase (80 deklarasi)
    ================================================================ */
 
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.985 0.005 265);
+}
+
+@property --sky-blob-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.902 0.046 240);
+}
+
+@property --sky-blob-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.896 0.056 352);
+}
+
+@property --sky-blob-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.906 0.052 308);
+}
+
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.235 0.072 265);
+}
+
+/* ── Fase 1: Pagi ─────────────────────────────────────────────── */
+:root[data-phase="pagi"] {
+  --surface: oklch(0.982 0.008 305);
+  --surface-elev: oklch(0.990 0.004 285);
+  --glass-base: oklch(0.988 0.005 300 / 0.80);
+  --ink: oklch(0.245 0.062 265);
+  --ink-mid: oklch(0.455 0.032 268);
+  --accent: oklch(0.495 0.155 263);
+  --accent-rose: oklch(0.480 0.165 355);
+  --accent-purple: oklch(0.485 0.155 298);
+  --danger: oklch(0.490 0.185 22);
+  --btn-bg: #101E40;
+  --btn-fg: #F9FAFD;
+  --border-control: oklch(0.640 0.030 270);
+  --focus-ring: oklch(0.510 0.165 263);
+  --decor-pink: oklch(0.785 0.105 352);
+  --sky-blob-1: oklch(0.915 0.042 240);
+  --sky-blob-2: oklch(0.910 0.052 352);
+  --sky-blob-3: oklch(0.915 0.045 305);
+  --badge-blue: #C8E6FC;
+  --badge-pink: #FED1E3;
+  --badge-purple: #E8DAFC;
+}
+
+/* ── Fase 2: Siang (Default) ──────────────────────────────────── */
+:root,
+:root[data-phase="siang"] {
+  --surface: oklch(0.985 0.005 265);
+  --surface-elev: oklch(0.992 0.002 265);
+  --glass-base: oklch(0.990 0.003 265 / 0.80);
+  --ink: oklch(0.235 0.072 265);
+  --ink-mid: oklch(0.450 0.028 255);
+  --accent: oklch(0.500 0.162 263);
+  --accent-rose: oklch(0.475 0.172 354);
+  --accent-purple: oklch(0.480 0.160 300);
+  --danger: oklch(0.485 0.190 22);
+  --btn-bg: #0D1B40;
+  --btn-fg: #FAFBFE;
+  --border-control: oklch(0.635 0.032 262);
+  --focus-ring: oklch(0.500 0.162 263);
+  --decor-pink: oklch(0.780 0.110 352);
+  --sky-blob-1: oklch(0.902 0.046 240);
+  --sky-blob-2: oklch(0.896 0.056 352);
+  --sky-blob-3: oklch(0.906 0.052 308);
+  --badge-blue: #C5E5FC;
+  --badge-pink: #FDCFE2;
+  --badge-purple: #EAD8FC;
+}
+
+/* ── Fase 3: Senja ────────────────────────────────────────────── */
+:root[data-phase="senja"] {
+  --surface: oklch(0.962 0.015 325);
+  --surface-elev: oklch(0.980 0.010 325);
+  --glass-base: oklch(0.978 0.011 322 / 0.82);
+  --ink: oklch(0.230 0.070 272);
+  --ink-mid: oklch(0.435 0.042 292);
+  --accent: oklch(0.460 0.165 350);
+  --accent-rose: oklch(0.460 0.165 350);
+  --accent-purple: oklch(0.465 0.155 295);
+  --danger: oklch(0.470 0.185 20);
+  --btn-bg: #161A42;
+  --btn-fg: #FBF6FC;
+  --border-control: oklch(0.615 0.042 295);
+  --focus-ring: oklch(0.465 0.155 295);
+  --decor-pink: oklch(0.740 0.115 350);
+  --sky-blob-1: oklch(0.880 0.055 255);
+  --sky-blob-2: oklch(0.875 0.068 355);
+  --sky-blob-3: oklch(0.865 0.068 306);
+  --badge-blue: #C1DCFB;
+  --badge-pink: #FBC7DB;
+  --badge-purple: #E1CDF8;
+}
+
+/* ── Fase 4: Malam ────────────────────────────────────────────── */
+:root[data-phase="malam"] {
+  --surface: oklch(0.180 0.048 266);
+  --surface-elev: oklch(0.225 0.046 268);
+  --glass-base: oklch(0.232 0.048 270 / 0.82);
+  --ink: oklch(0.945 0.012 295);
+  --ink-mid: oklch(0.775 0.028 268);
+  --accent: oklch(0.805 0.092 250);
+  --accent-rose: oklch(0.825 0.100 350);
+  --accent-purple: oklch(0.810 0.098 304);
+  --danger: oklch(0.745 0.135 20);
+  --btn-bg: #F5ADCE;
+  --btn-fg: #081129;
+  --border-control: oklch(0.560 0.045 268);
+  --focus-ring: oklch(0.805 0.092 250);
+  --decor-pink: oklch(0.825 0.100 350);
+  --sky-blob-1: oklch(0.275 0.088 264);
+  --sky-blob-2: oklch(0.295 0.075 350);
+  --sky-blob-3: oklch(0.285 0.085 308);
+  --badge-blue: #132D4E;
+  --badge-pink: #471D33;
+  --badge-purple: #352249;
+}
+
 :root {
-  /* ── Brand palette (existing) ────────────────────────────── */
-  --navy: #0B1957;
-  --blue-mid: #4E8BC4;
-  --blue-soft: #5784E6;
-  --blue-light: #96CBFC;
-  --blue-pale: #C2E1FC;
-  --pink-hot: #FF99BE;
-  --pink-mid: #FFC2D9;
-  --pink-soft: #FA9EBC;
-  --pink-pale: #F4D1FF;
+  transition:
+    --surface 900ms ease,
+    --sky-blob-1 900ms ease,
+    --sky-blob-2 900ms ease,
+    --sky-blob-3 900ms ease;
 
-  /* ── Neutrals (existing) ─────────────────────────────────── */
-  --ink: #28343B;
-  --ink-mid: #78848A;
-  --ink-light: #9CA3AF;
-  --surface: #FAFBFF;
-  --white: #FFFFFF;
+  /* ── Legacy compatibility aliases ────────────────────────── */
+  --navy: var(--ink);
+  --blue-mid: var(--accent);
+  --blue-soft: var(--accent);
+  --blue-light: var(--sky-blob-1);
+  --blue-pale: var(--badge-blue);
+  --pink-hot: var(--decor-pink);
+  --pink-mid: var(--badge-pink);
+  --pink-soft: var(--accent-rose);
+  --pink-pale: var(--badge-purple);
+  --ink-light: var(--ink-mid);
+  --white: var(--btn-fg);
+  --paper: var(--surface);
+  --paper-soft: color-mix(in oklch, var(--surface) 92%, var(--ink) 5%);
+  --surface-2: var(--surface-elev);
 
-  /* ── Canvas aliases (mapped from existing palette) ───────── */
-  --paper: #FFFFFF;
-  --paper-soft: #F9F9FA;
-  --surface-2: #FFFFFF;
+  /* ── Hairlines & semantic surfaces ───────────────────────── */
+  --hairline: color-mix(in oklch, var(--ink) 12%, transparent);
+  --hairline-strong: var(--border-control);
+  --hairline-light: color-mix(in oklch, var(--surface-elev) 75%, transparent);
+  --glass-border: color-mix(in oklch, var(--border-control) 55%, var(--surface-elev) 45%);
+  --top-highlight-line: linear-gradient(90deg, transparent, color-mix(in oklch, var(--surface-elev) 85%, transparent), transparent);
+  --specular-highlight: radial-gradient(circle 180px at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--surface-elev) 50%, transparent), transparent 70%);
+  --cover-spine-shadow: linear-gradient(90deg, color-mix(in oklch, var(--ink) 14%, transparent), color-mix(in oklch, var(--ink) 3%, transparent));
+  --cover-page-peek: linear-gradient(90deg, color-mix(in oklch, var(--surface-elev) 90%, transparent), color-mix(in oklch, var(--surface-elev) 20%, transparent));
+  --modal-backdrop: oklch(0.18 0.045 266 / 0.45);
 
-  /* ── Hairlines & shadows ─────────────────────────────────── */
-  --hairline: rgba(11, 25, 87, 0.07);
-  --hairline-strong: rgba(11, 25, 87, 0.14);
-  --hairline-light: rgba(255, 255, 255, 0.7);
-
-  /* Feather-light dual shadow: top-left highlight + bottom-right depth */
+  /* ── Feather-light dual shadows ──────────────────────────── */
   --shadow-nm:
-    -6px -6px 18px rgba(255, 255, 255, 0.88),
-    6px 6px 18px rgba(87, 132, 230, 0.06);
+    -6px -6px 18px color-mix(in oklch, var(--surface-elev) 88%, transparent),
+    6px 6px 18px color-mix(in oklch, var(--accent) 8%, transparent);
   --shadow-nm-lg:
-    -10px -10px 32px rgba(255, 255, 255, 0.92),
-    10px 10px 32px rgba(87, 132, 230, 0.07);
+    -10px -10px 32px color-mix(in oklch, var(--surface-elev) 92%, transparent),
+    10px 10px 32px color-mix(in oklch, var(--accent) 10%, transparent);
   --shadow-nm-inset:
-    inset 2px 2px 6px rgba(11, 25, 87, 0.05),
-    inset -2px -2px 6px rgba(255, 255, 255, 0.8);
+    inset 2px 2px 6px color-mix(in oklch, var(--ink) 6%, transparent),
+    inset -2px -2px 6px color-mix(in oklch, var(--surface-elev) 80%, transparent);
   --shadow-float:
-    0 1px 2px rgba(11, 25, 87, 0.04),
-    0 8px 28px rgba(87, 132, 230, 0.07);
+    0 1px 2px color-mix(in oklch, var(--ink) 5%, transparent),
+    0 8px 28px color-mix(in oklch, var(--accent) 8%, transparent);
   --shadow-hover:
-    0 2px 4px rgba(11, 25, 87, 0.06),
-    0 20px 50px rgba(87, 132, 230, 0.10);
+    0 2px 4px color-mix(in oklch, var(--ink) 7%, transparent),
+    0 20px 50px color-mix(in oklch, var(--accent) 12%, transparent);
+  --shadow-nav:
+    0 2px 12px color-mix(in oklch, var(--ink) 6%, transparent),
+    inset 0 1px 0 color-mix(in oklch, var(--surface-elev) 90%, transparent);
+  --shadow-nav-scrolled:
+    0 4px 20px color-mix(in oklch, var(--ink) 10%, transparent),
+    inset 0 1px 0 color-mix(in oklch, var(--surface-elev) 90%, transparent);
+  --shadow-btn-active:
+    0 4px 14px color-mix(in oklch, var(--btn-bg) 26%, transparent),
+    inset 0 1px 0 color-mix(in oklch, var(--btn-fg) 18%, transparent);
+  --shadow-cover:
+    0 4px 14px color-mix(in oklch, var(--ink) 12%, transparent),
+    inset 0 1px 0 color-mix(in oklch, var(--surface-elev) 35%, transparent);
+  --shadow-ring-drop: drop-shadow(0 1px 3px color-mix(in oklch, var(--ink) 10%, transparent));
+  --shadow-modal:
+    0 30px 80px color-mix(in oklch, var(--ink) 22%, transparent),
+    0 8px 28px color-mix(in oklch, var(--ink) 10%, transparent);
 
   /* ── Motion easings ──────────────────────────────────────── */
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-whisper: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* ── Reduced radii (less rounded per user request) ───────── */
+  /* ── Reduced radii ───────────────────────────────────────── */
   --radius: 0.875rem;
 
   /* ── shadcn tokens (kept for compatibility) ──────────────── */
-  --background: var(--paper);
+  --background: var(--surface);
   --foreground: var(--ink);
-  --card: var(--surface);
+  --card: var(--surface-elev);
   --card-foreground: var(--ink);
-  --popover: var(--surface-2);
+  --popover: var(--surface-elev);
   --popover-foreground: var(--ink);
-  --primary: var(--navy);
-  --primary-foreground: var(--white);
-  --secondary: var(--blue-pale);
-  --secondary-foreground: var(--navy);
+  --primary: var(--btn-bg);
+  --primary-foreground: var(--btn-fg);
+  --secondary: var(--badge-blue);
+  --secondary-foreground: var(--ink);
   --muted: var(--paper-soft);
   --muted-foreground: var(--ink-mid);
-  --accent: var(--pink-pale);
-  --accent-foreground: var(--navy);
-  --destructive: #E05555;
-  --border: var(--hairline);
-  --input: var(--hairline);
-  --ring: var(--blue-soft);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--border-control);
+  --input: var(--border-control);
+  --ring: var(--focus-ring);
 
-  --chart-1: var(--blue-mid);
-  --chart-2: var(--pink-hot);
-  --chart-3: var(--blue-soft);
-  --chart-4: var(--pink-soft);
-  --chart-5: var(--blue-light);
+  --chart-1: var(--accent);
+  --chart-2: var(--accent-rose);
+  --chart-3: var(--accent-purple);
+  --chart-4: var(--decor-pink);
+  --chart-5: var(--sky-blob-1);
+}
+
+:root[data-phase="malam"] {
+  --paper-soft: color-mix(in oklch, var(--surface-elev) 82%, var(--surface) 18%);
+  --modal-backdrop: oklch(0.08 0.03 266 / 0.65);
+  --shadow-nm:
+    -4px -4px 14px oklch(0.26 0.05 268 / 0.35),
+    6px 6px 18px oklch(0.06 0.03 266 / 0.45);
+  --shadow-nm-lg:
+    -8px -8px 24px oklch(0.26 0.05 268 / 0.35),
+    10px 10px 30px oklch(0.06 0.03 266 / 0.50);
+  --shadow-nm-inset:
+    inset 2px 2px 6px oklch(0.06 0.03 266 / 0.45),
+    inset -1px -1px 4px oklch(0.28 0.05 268 / 0.25);
+  --shadow-float:
+    0 1px 2px oklch(0.06 0.03 266 / 0.35),
+    0 8px 28px oklch(0.06 0.03 266 / 0.40);
+  --shadow-hover:
+    0 2px 6px oklch(0.06 0.03 266 / 0.45),
+    0 20px 50px oklch(0.06 0.03 266 / 0.55);
+  --shadow-nav:
+    0 2px 12px oklch(0.06 0.03 266 / 0.38),
+    inset 0 1px 0 oklch(0.45 0.05 268 / 0.22);
+  --shadow-nav-scrolled:
+    0 6px 24px oklch(0.06 0.03 266 / 0.52),
+    inset 0 1px 0 oklch(0.45 0.05 268 / 0.25);
+  --shadow-cover:
+    0 6px 18px oklch(0.06 0.03 266 / 0.50),
+    inset 0 1px 0 oklch(0.95 0.01 295 / 0.14);
+  --shadow-modal:
+    0 30px 80px oklch(0.05 0.03 266 / 0.65),
+    0 8px 28px oklch(0.05 0.03 266 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+}
+
+html[data-motion="paused"] * {
+  animation-play-state: paused !important;
 }
 
 @theme inline {
+  --color-surface: var(--surface);
+  --color-surface-elev: var(--surface-elev);
+  --color-ink: var(--ink);
+  --color-ink-mid: var(--ink-mid);
+  --color-accent: var(--accent);
+  --color-accent-rose: var(--accent-rose);
+  --color-accent-purple: var(--accent-purple);
+  --color-danger: var(--danger);
+  --color-border-control: var(--border-control);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-display: var(--font-fraunces), "Cormorant Garamond", Georgia, serif;
@@ -103,7 +302,6 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -149,12 +347,12 @@ body {
   color: var(--ink);
   min-height: 100vh;
   letter-spacing: -0.005em;
-  /* Animated mesh gradient background (very subtle on white) */
+  /* Animated mesh gradient background driven by registered @property tokens */
   background:
-    radial-gradient(ellipse 80% 50% at 20% 40%, rgba(194, 225, 252, 0.12) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 60% at 80% 20%, rgba(244, 209, 255, 0.08) 0%, transparent 55%),
-    radial-gradient(ellipse 70% 50% at 50% 90%, rgba(255, 194, 217, 0.06) 0%, transparent 50%),
-    var(--paper);
+    radial-gradient(ellipse 80% 50% at 20% 40%, color-mix(in oklch, var(--sky-blob-1) 45%, transparent) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 60% at 80% 20%, color-mix(in oklch, var(--sky-blob-3) 38%, transparent) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 50% 90%, color-mix(in oklch, var(--sky-blob-2) 32%, transparent) 0%, transparent 50%),
+    var(--surface);
   background-attachment: fixed;
   animation: mesh-drift 30s ease-in-out infinite alternate;
 }
@@ -373,14 +571,12 @@ textarea {
 }
 
 .surface-glass {
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--glass-base);
   backdrop-filter: blur(24px) saturate(1.4);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--glass-border);
   border-radius: 1rem;
-  box-shadow:
-    0 4px 16px rgba(11, 25, 87, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-nav);
 }
 
 .surface-inset {
@@ -489,26 +685,26 @@ textarea {
 }
 
 .btn-ink {
-  background: var(--navy);
-  color: var(--white);
-  box-shadow: 0 1px 2px rgba(11, 25, 87, 0.18), 0 6px 18px rgba(11, 25, 87, 0.22);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: var(--shadow-btn-active);
 }
 
 .btn-ink:hover {
-  background: var(--blue-soft);
-  box-shadow: 0 2px 4px rgba(87, 132, 230, 0.20), 0 12px 28px rgba(87, 132, 230, 0.30);
+  background: color-mix(in oklch, var(--btn-bg) 88%, var(--accent) 12%);
+  box-shadow: var(--shadow-hover);
   transform: translateY(-1px);
 }
 
 .btn-paper {
-  background: var(--surface);
-  color: var(--navy);
-  border: 1px solid var(--hairline-strong);
+  background: var(--surface-elev);
+  color: var(--ink);
+  border: 1px solid var(--border-control);
   box-shadow: var(--shadow-float);
 }
 
 .btn-paper:hover {
-  background: var(--surface-2);
+  background: var(--surface);
   box-shadow: var(--shadow-hover);
   transform: translateY(-1px);
 }
@@ -557,7 +753,7 @@ textarea {
 .input-nm {
   width: 100%;
   background: var(--paper-soft);
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--border-control);
   border-radius: 0.75rem;
   padding: 0.85rem 1.1rem;
   font-family: var(--font-sans);
@@ -565,20 +761,20 @@ textarea {
   color: var(--ink);
   outline: none;
   transition: all 0.5s var(--ease-whisper);
-  box-shadow: inset 2px 2px 5px rgba(11, 25, 87, 0.04), inset -1px -1px 3px rgba(255, 255, 255, 0.7);
+  box-shadow: var(--shadow-nm-inset);
 }
 
 .input-nm::placeholder {
-  color: var(--ink-light);
+  color: var(--ink-mid);
   font-style: italic;
 }
 
 .input-nm:focus {
-  border-color: var(--blue-light);
-  background: var(--surface);
+  border-color: var(--focus-ring);
+  background: var(--surface-elev);
   box-shadow:
-    inset 2px 2px 5px rgba(11, 25, 87, 0.03),
-    0 0 0 4px rgba(87, 132, 230, 0.10);
+    var(--shadow-nm-inset),
+    0 0 0 3px color-mix(in oklch, var(--focus-ring) 18%, transparent);
 }
 
 /* ================================================================
@@ -609,43 +805,43 @@ textarea {
 }
 
 .pill-blue {
-  color: var(--blue-soft);
-  border-color: rgba(87, 132, 230, 0.22);
-  background: rgba(194, 225, 252, 0.45);
+  color: var(--ink);
+  border-color: color-mix(in oklch, var(--accent) 30%, transparent);
+  background: var(--badge-blue);
 }
 
 .pill-blue .dot {
-  background: var(--blue-soft);
+  background: var(--accent);
 }
 
 .pill-pink {
-  color: var(--pink-soft);
-  border-color: rgba(250, 158, 188, 0.3);
-  background: rgba(255, 194, 217, 0.45);
+  color: var(--ink);
+  border-color: color-mix(in oklch, var(--accent-rose) 30%, transparent);
+  background: var(--badge-pink);
 }
 
 .pill-pink .dot {
-  background: var(--pink-soft);
+  background: var(--accent-rose);
 }
 
 .pill-pale {
-  color: var(--blue-mid);
-  border-color: rgba(150, 203, 252, 0.4);
-  background: rgba(194, 225, 252, 0.5);
+  color: var(--ink);
+  border-color: color-mix(in oklch, var(--accent) 26%, transparent);
+  background: var(--badge-blue);
 }
 
 .pill-pale .dot {
-  background: var(--blue-mid);
+  background: var(--accent);
 }
 
 .pill-mauve {
-  color: #8a4a8a;
-  border-color: rgba(217, 165, 160, 0.35);
-  background: rgba(244, 209, 255, 0.5);
+  color: var(--ink);
+  border-color: color-mix(in oklch, var(--accent-purple) 30%, transparent);
+  background: var(--badge-purple);
 }
 
 .pill-mauve .dot {
-  background: #8a4a8a;
+  background: var(--accent-purple);
 }
 
 .pill-mute {
@@ -687,10 +883,10 @@ textarea {
 
 .chip[aria-pressed="true"],
 .chip.is-active {
-  color: var(--white);
-  background: var(--navy);
-  border-color: var(--navy);
-  box-shadow: 0 4px 14px rgba(11, 25, 87, 0.20);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  box-shadow: var(--shadow-btn-active);
 }
 
 /* ================================================================
@@ -796,7 +992,12 @@ textarea {
   width: 360px;
   height: 360px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(87, 132, 230, 0.10) 0%, rgba(255, 153, 190, 0.06) 30%, transparent 65%);
+  background: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--accent) 12%, transparent) 0%,
+    color-mix(in oklch, var(--decor-pink) 8%, transparent) 30%,
+    transparent 65%
+  );
   transform: translate(-50%, -50%);
   transition: opacity 0.6s var(--ease-whisper);
   mix-blend-mode: multiply;
@@ -1033,12 +1234,12 @@ textarea {
 }
 
 ::selection {
-  background: rgba(194, 225, 252, 0.6);
-  color: var(--navy);
+  background: var(--badge-blue);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 1px solid var(--blue-soft);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
   border-radius: 4px;
 }

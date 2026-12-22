@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 export interface ConfirmDialogProps {
   title: string;
@@ -62,7 +62,7 @@ export function ConfirmDialog({
         <div className="p-7">
           <DialogHeader>
             {/* Animated icon bubble */}
-            <motion.div
+            <m.div
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -79,7 +79,7 @@ export function ConfirmDialog({
                 className={iconClass}
                 style={{ fontSize: "1.25rem", color: accentColor }}
               />
-            </motion.div>
+            </m.div>
 
             <DialogTitle
               className="font-display text-[1.15rem] font-normal tracking-tight"

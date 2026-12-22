@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type MouseEvent } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { m, useMotionValue, useSpring } from "framer-motion";
 import { escapeAlt, inisialJudul } from "@/lib/utils";
 
 const COVER_GRADIENTS = [
@@ -78,7 +78,7 @@ export function BookCover({
       : "aspect-square";
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
@@ -88,7 +88,7 @@ export function BookCover({
       }}
       className={`relative ${className}`}
     >
-      <motion.div
+      <m.div
         style={{
           rotateX: sRx,
           rotateY: sRy,
@@ -148,7 +148,7 @@ export function BookCover({
         )}
 
         {/* Cursor-following glare highlight */}
-        <motion.div
+        <m.div
           aria-hidden
           className="pointer-events-none absolute inset-0"
           style={{
@@ -168,7 +168,7 @@ export function BookCover({
             borderRadius: "inherit",
           }}
         />
-      </motion.div>
+      </m.div>
 
       {/* Soft floor shadow under cover */}
       <span
@@ -180,6 +180,6 @@ export function BookCover({
           filter: "blur(8px)",
         }}
       />
-    </motion.div>
+    </m.div>
   );
 }

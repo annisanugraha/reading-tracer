@@ -1,18 +1,48 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useAtmosphere } from "@/components/providers/AtmosphereProvider";
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const mql = window.matchMedia(REDUCED_MOTION_QUERY);
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getClientReducedMotion(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getServerReducedMotion(): boolean {
+  return false;
+}
 
 /**
  * CursorGlow — soft luminous halo that follows the pointer with lerp smoothing.
- * Adds an "ethereal" layer of tactility over the entire app. Hidden on touch devices.
+ * Automatically disabled when motionPaused is active or OS prefers reduced motion.
  */
 export function CursorGlow() {
+  const { motionPaused } = useAtmosphere();
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getClientReducedMotion,
+    getServerReducedMotion
+  );
+
+  const disabled = motionPaused || prefersReducedMotion;
+
   const ref = useRef<HTMLDivElement>(null);
   const target = useRef({ x: -1000, y: -1000 });
   const current = useRef({ x: -1000, y: -1000 });
   const rafId = useRef<number | null>(null);
 
   useEffect(() => {
+    if (disabled) return;
+
     const onMove = (e: MouseEvent) => {
       target.current.x = e.clientX;
       target.current.y = e.clientY;
@@ -41,9 +71,11 @@ export function CursorGlow() {
     return () => {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseleave", onLeave);
-      if (rafId.current) cancelAnimationFrame(rafId.current);
+      if (rafId.current !== null) cancelAnimationFrame(rafId.current);
     };
-  }, []);
+  }, [disabled]);
+
+  if (disabled) return null;
 
   return <div ref={ref} className="cursor-glow" aria-hidden />;
 }

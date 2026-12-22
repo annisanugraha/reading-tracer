@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type MouseEvent } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import type { BookStatus } from "@/lib/types";
 import { StatusBadge } from "./StatusBadge";
 import { RatingStars } from "./RatingStars";
@@ -20,13 +20,6 @@ export interface BookCardProps {
   href?: string;
   className?: string;
 }
-
-const STATUS_RIBBON_COLORS: Record<BookStatus, { bg: string; border: string }> = {
-  "mau-dibaca":    { bg: "rgba(194,225,252,0.85)", border: "rgba(150,203,252,0.5)" },
-  "sedang-dibaca": { bg: "rgba(87,132,230,0.85)", border: "rgba(87,132,230,0.5)" },
-  "selesai":       { bg: "rgba(250,158,188,0.85)", border: "rgba(250,158,188,0.5)" },
-  "berhenti":      { bg: "rgba(156,163,175,0.7)", border: "rgba(156,163,175,0.4)" },
-};
 
 /**
  * BookCard v2 — 3D book spine, status ribbon, circular progress ring,
@@ -74,7 +67,7 @@ export function BookCard({
   };
 
   const inner = (
-    <motion.div
+    <m.div
       ref={cardRef}
       onMouseMove={onMouseMove}
       onMouseEnter={() => setIsHovered(true)}
@@ -83,7 +76,7 @@ export function BookCard({
       transition={{ type: "spring", stiffness: 220, damping: 22 }}
       className={`book-tilt group relative flex gap-5 p-4 ${className}`}
       style={{
-        background: "var(--surface)",
+        background: "var(--surface-elev)",
         border: "1px solid var(--hairline)",
         borderRadius: "1rem",
         boxShadow: "var(--shadow-float)",
@@ -99,8 +92,7 @@ export function BookCard({
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         style={{
           borderRadius: "inherit",
-          background:
-            "radial-gradient(circle 180px at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.55), transparent 70%)",
+          background: "var(--specular-highlight)",
         }}
       />
 
@@ -109,8 +101,7 @@ export function BookCard({
         aria-hidden
         className="pointer-events-none absolute top-0 left-8 right-8 h-px"
         style={{
-          background:
-            "linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)",
+          background: "var(--top-highlight-line)",
         }}
       />
 
@@ -135,7 +126,7 @@ export function BookCard({
         <div className="flex items-start justify-between gap-2">
           <h3
             className="font-display line-clamp-2 text-[1.02rem] font-normal leading-snug tracking-tight"
-            style={{ color: "var(--navy)" }}
+            style={{ color: "var(--ink)" }}
           >
             <span className="font-display italic">{judul.split(" ")[0]}</span>{" "}
             {judul.split(" ").slice(1).join(" ")}
@@ -144,7 +135,7 @@ export function BookCard({
         <div className="flex items-center gap-2">
           <i
             className="ri-user-3-line"
-            style={{ fontSize: "0.7rem", color: "var(--ink-light)" }}
+            style={{ fontSize: "0.7rem", color: "var(--ink-mid)" }}
           />
           <p
             className="line-clamp-1 text-[0.78rem] font-light"
@@ -165,10 +156,10 @@ export function BookCard({
         {typeof progress === "number" && progress > 0 && (
           <div className="mt-0.5 flex items-center gap-2">
             <div className="flex-1 h-[2px] rounded-full overflow-hidden" style={{ background: "var(--paper-soft)" }}>
-              <motion.div
+              <m.div
                 className="h-full rounded-full"
                 style={{
-                  background: "linear-gradient(90deg, var(--blue-soft), var(--pink-soft))",
+                  background: "linear-gradient(90deg, var(--accent), var(--accent-rose))",
                 }}
                 initial={{ width: 0 }}
                 animate={{ width: `${progress}%` }}
@@ -177,7 +168,7 @@ export function BookCard({
             </div>
             <span
               className="num-ticker font-display text-[0.7rem] italic shrink-0"
-              style={{ color: "var(--ink-light)" }}
+              style={{ color: "var(--ink-mid)" }}
             >
               {Math.round(progress)}%
             </span>
@@ -189,11 +180,11 @@ export function BookCard({
       <span
         aria-hidden
         className="pointer-events-none absolute right-4 bottom-4 opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-        style={{ color: "var(--ink-light)" }}
+        style={{ color: "var(--ink-mid)" }}
       >
         <i className="ri-arrow-right-up-line" style={{ fontSize: "0.92rem" }} />
       </span>
-    </motion.div>
+    </m.div>
   );
 
   if (href) {
@@ -213,11 +204,11 @@ export function BookCard({
 /* ── Cover image with 3D spine ────────────────────────────────── */
 
 const COVER_GRADIENTS = [
-  "linear-gradient(135deg, #C2E1FC 0%, #5784E6 100%)",
-  "linear-gradient(135deg, #F4D1FF 0%, #FA9EBC 100%)",
-  "linear-gradient(135deg, #96CBFC 0%, #4E8BC4 100%)",
-  "linear-gradient(135deg, #FFC2D9 0%, #FF99BE 100%)",
-  "linear-gradient(135deg, #C2E1FC 0%, #F4D1FF 100%)",
+  "linear-gradient(135deg, var(--badge-blue) 0%, var(--sky-blob-1) 100%)",
+  "linear-gradient(135deg, var(--badge-purple) 0%, var(--badge-pink) 100%)",
+  "linear-gradient(135deg, var(--sky-blob-1) 0%, var(--sky-blob-3) 100%)",
+  "linear-gradient(135deg, var(--badge-pink) 0%, var(--sky-blob-2) 100%)",
+  "linear-gradient(135deg, var(--badge-blue) 0%, var(--badge-purple) 100%)",
 ];
 
 function CoverImage({
@@ -235,8 +226,7 @@ function CoverImage({
 
   const coverStyle = {
     borderRadius: "0.6rem",
-    boxShadow:
-      "0 4px 14px rgba(11,25,87,0.10), inset 0 1px 0 rgba(255,255,255,0.3)",
+    boxShadow: "var(--shadow-cover)",
   };
 
   return (
@@ -246,13 +236,13 @@ function CoverImage({
         aria-hidden
         className="absolute top-1 bottom-1 left-0 w-[6px] z-10"
         style={{
-          background: "linear-gradient(90deg, rgba(11,25,87,0.12), rgba(11,25,87,0.03))",
+          background: "var(--cover-spine-shadow)",
           borderRadius: "2px 0 0 2px",
           transform: "translateX(-3px)",
         }}
       />
 
-      <motion.div
+      <m.div
         animate={{
           rotateY: isHovered ? 6 : 0,
         }}
@@ -276,11 +266,11 @@ function CoverImage({
               }}
             />
             {/* Page peek on hover */}
-            <motion.div
+            <m.div
               aria-hidden
               className="absolute inset-y-0 left-0 w-2"
               style={{
-                background: "linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.2))",
+                background: "var(--cover-page-peek)",
               }}
               animate={{ opacity: isHovered ? 1 : 0 }}
               transition={{ duration: 0.4 }}
@@ -292,15 +282,13 @@ function CoverImage({
             style={{
               background: COVER_GRADIENTS[idx],
               ...coverStyle,
-              boxShadow:
-                "0 4px 14px rgba(11,25,87,0.12), inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(11,25,87,0.08)",
             }}
             aria-label={alt}
           >
             <span
               className="font-display text-2xl font-normal italic"
               style={{
-                color: "rgba(255,255,255,0.92)",
+                color: "var(--ink)",
                 letterSpacing: "-0.03em",
               }}
             >
@@ -310,11 +298,11 @@ function CoverImage({
             <span
               aria-hidden
               className="absolute left-0 top-1 bottom-1 w-px"
-              style={{ background: "rgba(255,255,255,0.25)" }}
+              style={{ background: "var(--hairline-light)" }}
             />
           </div>
         )}
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -337,23 +325,23 @@ function CircularProgress({
       width={size}
       height={size}
       className="progress-ring"
-      style={{ filter: "drop-shadow(0 1px 3px rgba(11,25,87,0.08))" }}
+      style={{ filter: "var(--shadow-ring-drop)" }}
     >
       <defs>
         <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="var(--blue-soft)" />
-          <stop offset="100%" stopColor="var(--pink-soft)" />
+          <stop offset="0%" stopColor="var(--accent)" />
+          <stop offset="100%" stopColor="var(--accent-rose)" />
         </linearGradient>
       </defs>
       <circle
         cx={size / 2}
         cy={size / 2}
         r={radius}
-        fill="rgba(255,255,255,0.8)"
+        fill="var(--surface-elev)"
         stroke="var(--paper-soft)"
         strokeWidth={2.5}
       />
-      <motion.circle
+      <m.circle
         cx={size / 2}
         cy={size / 2}
         r={radius}
@@ -375,7 +363,7 @@ function CircularProgress({
           fontSize: "7px",
           fontFamily: "var(--font-mono)",
           fontWeight: 600,
-          fill: "var(--navy)",
+          fill: "var(--ink)",
         }}
       >
         {Math.round(value)}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type MouseEvent } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { RatingStars } from "./RatingStars";
 import { escapeAlt, formatTanggal, inisialJudul } from "@/lib/utils";
 
@@ -19,10 +19,10 @@ export interface ReviewCardProps {
 }
 
 const COVER_GRADIENTS = [
-  "linear-gradient(135deg, #C2E1FC 0%, #5784E6 100%)",
-  "linear-gradient(135deg, #F4D1FF 0%, #FA9EBC 100%)",
-  "linear-gradient(135deg, #96CBFC 0%, #4E8BC4 100%)",
-  "linear-gradient(135deg, #FFC2D9 0%, #FF99BE 100%)",
+  "linear-gradient(135deg, var(--badge-blue) 0%, var(--sky-blob-1) 100%)",
+  "linear-gradient(135deg, var(--badge-purple) 0%, var(--badge-pink) 100%)",
+  "linear-gradient(135deg, var(--sky-blob-1) 0%, var(--sky-blob-3) 100%)",
+  "linear-gradient(135deg, var(--badge-pink) 0%, var(--sky-blob-2) 100%)",
 ];
 
 /**
@@ -59,14 +59,14 @@ export function ReviewCard({
   };
 
   const inner = (
-    <motion.article
+    <m.article
       ref={cardRef}
       onMouseMove={onMouseMove}
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 220, damping: 22 }}
       className={`group relative flex gap-5 p-5 ${className}`}
       style={{
-        background: "var(--surface)",
+        background: "var(--surface-elev)",
         border: "1px solid var(--hairline)",
         borderRadius: "1rem",
         boxShadow: "var(--shadow-float)",
@@ -74,7 +74,7 @@ export function ReviewCard({
       }}
     >
       {/* Quote mark flourish */}
-      <motion.span
+      <m.span
         initial={{ opacity: 0, scale: 0.6, rotate: -8 }}
         whileInView={{ opacity: 0.15, scale: 1, rotate: 0 }}
         viewport={{ once: true, margin: "-50px" }}
@@ -85,20 +85,19 @@ export function ReviewCard({
           fontSize: "5rem",
           fontStyle: "italic",
           fontWeight: 400,
-          color: "var(--blue-soft)",
+          color: "var(--accent)",
           lineHeight: 1,
         }}
       >
         &ldquo;
-      </motion.span>
+      </m.span>
 
       {/* Top hairline accent */}
       <span
         aria-hidden
         className="pointer-events-none absolute top-0 left-8 right-8 h-px"
         style={{
-          background:
-            "linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)",
+          background: "var(--top-highlight-line)",
         }}
       />
 
@@ -108,8 +107,7 @@ export function ReviewCard({
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         style={{
           borderRadius: "inherit",
-          background:
-            "radial-gradient(circle 160px at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.45), transparent 70%)",
+          background: "var(--specular-highlight)",
         }}
       />
 
@@ -121,8 +119,7 @@ export function ReviewCard({
               height: "7rem",
               width: "5rem",
               borderRadius: "0.6rem",
-              boxShadow:
-                "0 4px 14px rgba(11,25,87,0.10), inset 0 1px 0 rgba(255,255,255,0.3)",
+              boxShadow: "var(--shadow-cover)",
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -141,14 +138,13 @@ export function ReviewCard({
               width: "5rem",
               borderRadius: "0.6rem",
               background: COVER_GRADIENTS[bgIdx],
-              boxShadow:
-                "0 4px 14px rgba(11,25,87,0.12), inset 0 1px 0 rgba(255,255,255,0.35)",
+              boxShadow: "var(--shadow-cover)",
             }}
           >
             <span
               className="font-display text-xl font-normal italic"
               style={{
-                color: "rgba(255,255,255,0.92)",
+                color: "var(--ink)",
                 letterSpacing: "-0.03em",
               }}
             >
@@ -162,7 +158,7 @@ export function ReviewCard({
           <div className="min-w-0">
             <h3
               className="font-display line-clamp-1 text-[1.05rem] font-normal tracking-tight"
-              style={{ color: "var(--navy)" }}
+              style={{ color: "var(--ink)" }}
             >
               {judul}
             </h3>
@@ -207,12 +203,12 @@ export function ReviewCard({
         <span
           aria-hidden
           className="pointer-events-none absolute right-4 bottom-4 opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-          style={{ color: "var(--ink-light)" }}
+          style={{ color: "var(--ink-mid)" }}
         >
           <i className="ri-arrow-right-up-line" style={{ fontSize: "0.88rem" }} />
         </span>
       )}
-    </motion.article>
+    </m.article>
   );
 
   if (href) {

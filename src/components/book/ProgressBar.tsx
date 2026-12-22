@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 export interface ProgressBarProps {
   value: number;
@@ -23,7 +23,7 @@ export function ProgressBar({ value, label, className = "" }: ProgressBarProps) 
           >
             {label.split(/\s+/)[0] || ""}
           </span>
-          <motion.span
+          <m.span
             key={v}
             initial={{ opacity: 0, y: -2 }}
             animate={{ opacity: 1, y: 0 }}
@@ -32,7 +32,7 @@ export function ProgressBar({ value, label, className = "" }: ProgressBarProps) 
             style={{ color: "var(--navy)" }}
           >
             {v}%
-          </motion.span>
+          </m.span>
         </div>
       )}
       <div
@@ -42,7 +42,7 @@ export function ProgressBar({ value, label, className = "" }: ProgressBarProps) 
         aria-valuemax={100}
         className="progress-track"
       >
-        <motion.div
+        <m.div
           className="progress-fill"
           initial={{ width: 0 }}
           animate={{ width: `${v}%` }}

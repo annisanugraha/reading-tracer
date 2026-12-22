@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useBooks } from "@/hooks/useBooks";
 import {
   BookForm,
@@ -48,21 +48,24 @@ export default function DetailBukuPage() {
 
   const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+  const bookKey = book ? `${book.id}:${book.halamanTerbaca}` : "";
+  const [prevBookKey, setPrevBookKey] = useState(bookKey);
   const [progressInput, setProgressInput] = useState<string>(
     book ? book.halamanTerbaca.toString() : ""
   );
 
-  useEffect(() => {
+  if (bookKey !== prevBookKey) {
+    setPrevBookKey(bookKey);
     if (book) {
       setProgressInput(book.halamanTerbaca.toString());
     }
-  }, [book?.halamanTerbaca, book?.id]);
+  }
 
   if (!siap) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <motion.div
+          <m.div
             animate={{ rotate: 360 }}
             transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
             className="h-7 w-7 rounded-full"
@@ -127,7 +130,7 @@ export default function DetailBukuPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-3 pb-24 pt-28 sm:px-6">
       {/* ── Back ───────────────────────────────────────────── */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, x: -8 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -136,10 +139,10 @@ export default function DetailBukuPage() {
           <i className="ri-arrow-left-line" style={{ fontSize: "0.85rem" }} />
           Kembali
         </Link>
-      </motion.div>
+      </m.div>
 
       {/* ── INFO UTAMA ─────────────────────────────────────── */}
-      <motion.section
+      <m.section
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
@@ -156,7 +159,7 @@ export default function DetailBukuPage() {
         />
 
         {/* Cover */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95, rotate: -2 }}
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.25 }}
@@ -200,7 +203,7 @@ export default function DetailBukuPage() {
               </span>
             </div>
           )}
-        </motion.div>
+        </m.div>
 
         {/* Info */}
         <div className="flex flex-col gap-5">
@@ -251,7 +254,7 @@ export default function DetailBukuPage() {
           </dl>
 
           <div className="mt-2 flex flex-wrap gap-2.5">
-            <motion.button
+            <m.button
               type="button"
               onClick={() => setShowEdit(true)}
               whileHover={{ y: -1 }}
@@ -261,8 +264,8 @@ export default function DetailBukuPage() {
             >
               <i className="ri-edit-2-line" style={{ fontSize: "1rem" }} />
               Edit Buku
-            </motion.button>
-            <motion.button
+            </m.button>
+            <m.button
               type="button"
               onClick={() => setShowDelete(true)}
               whileHover={{ y: -1 }}
@@ -280,13 +283,13 @@ export default function DetailBukuPage() {
                 style={{ fontSize: "1rem" }}
               />
               Hapus
-            </motion.button>
+            </m.button>
           </div>
         </div>
-      </motion.section>
+      </m.section>
 
       {/* ── PROGRESS & STATUS ───────────────────────────────── */}
-      <motion.section
+      <m.section
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-50px" }}
@@ -325,7 +328,7 @@ export default function DetailBukuPage() {
               style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem" }}
             />
           </label>
-          <motion.button
+          <m.button
             type="button"
             onClick={handleSaveProgress}
             whileHover={{ y: -1 }}
@@ -335,7 +338,7 @@ export default function DetailBukuPage() {
           >
             <i className="ri-check-line" style={{ fontSize: "1rem" }} />
             Simpan
-          </motion.button>
+          </m.button>
         </div>
 
         <div className="mt-8">
@@ -360,7 +363,7 @@ export default function DetailBukuPage() {
             {BOOK_STATUSES.map((s) => {
               const active = book.status === s;
               return (
-                <motion.button
+                <m.button
                   key={s}
                   type="button"
                   onClick={() => handleChangeStatus(s)}
@@ -369,12 +372,12 @@ export default function DetailBukuPage() {
                   aria-pressed={active}
                 >
                   {STATUS_LABELS[s]}
-                </motion.button>
+                </m.button>
               );
             })}
           </div>
         </div>
-      </motion.section>
+      </m.section>
 
       {/* ── REVIEW ──────────────────────────────────────────── */}
       <ReviewSection
@@ -458,7 +461,7 @@ function ReviewSection({
   }
 
   return (
-    <motion.section
+    <m.section
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -524,7 +527,7 @@ function ReviewSection({
           </label>
 
           <div className="flex justify-end">
-            <motion.button
+            <m.button
               type="button"
               onClick={() => onSave(r, t)}
               disabled={r === 0}
@@ -539,13 +542,15 @@ function ReviewSection({
             >
               <i className="ri-save-3-line" style={{ fontSize: "1rem" }} />
               Simpan Review
-            </motion.button>
+            </m.button>
           </div>
         </div>
       )}
-    </motion.section>
+    </m.section>
   );
 }
+
+const emptySubscribe = () => () => {};
 
 /* ── Modal Shell (edit) ──────────────────────────────────── */
 function ModalShell({
@@ -557,8 +562,11 @@ function ModalShell({
   onClose: () => void;
   children: React.ReactNode;
 }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -571,7 +579,7 @@ function ModalShell({
   if (!mounted) return null;
 
   return createPortal(
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -586,7 +594,7 @@ function ModalShell({
       role="dialog"
       aria-modal="true"
     >
-      <motion.div
+      <m.div
         initial={{ opacity: 0, scale: 0.94, y: 24 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -633,8 +641,8 @@ function ModalShell({
         <div className="max-h-[68vh] overflow-y-auto px-7 py-6 no-scrollbar">
           {children}
         </div>
-      </motion.div>
-    </motion.div>,
+      </m.div>
+    </m.div>,
     document.body
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import type { Book, BookInput, BookStatus } from "@/lib/types";
 import { BOOK_STATUSES, STATUS_LABELS } from "@/lib/types";
 import { Input } from "@/components/ui/input";
@@ -129,7 +129,7 @@ export function BookForm({
         <div className="surface-inset flex flex-wrap items-center gap-2 px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--blue-soft)]/40">
           <AnimatePresence initial={false}>
             {genreList.map((g) => (
-              <motion.span
+              <m.span
                 key={g}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -150,7 +150,7 @@ export function BookForm({
                 >
                   <i className="ri-close-line" style={{ fontSize: "0.7rem" }} />
                 </button>
-              </motion.span>
+              </m.span>
             ))}
           </AnimatePresence>
           <input

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, LayoutGroup } from "framer-motion";
+import { m, LayoutGroup } from "framer-motion";
 import type { BookStatus } from "@/lib/types";
 import { BOOK_STATUSES, STATUS_LABELS } from "@/lib/types";
 
@@ -62,7 +62,7 @@ export function SearchFilterBar({
   };
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -136,7 +136,7 @@ export function SearchFilterBar({
                     }}
                   >
                     {active && (
-                      <motion.span
+                      <m.span
                         layoutId="sort-pill-active"
                         className="absolute inset-0 rounded-full"
                         style={{
@@ -224,6 +224,6 @@ export function SearchFilterBar({
           </div>
         )}
       </div>
-    </motion.div>
+    </m.div>
   );
 }

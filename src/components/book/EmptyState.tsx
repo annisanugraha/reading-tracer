@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
-import { motion } from "framer-motion";
+import { type ReactNode } from "react";
+import { m } from "framer-motion";
 
 export interface EmptyStateProps {
   title: string;
@@ -19,8 +19,16 @@ const VARIANT_ICON: Record<string, string> = {
   default: "ri-book-mark-line",
 };
 
-/* Floating letter fragments */
-const FLOATING_CHARS = ["A", "B", "C", "✦", "~", "❋", "…"];
+/* Deterministic floating letter fragments (hydration-safe) */
+const EMPTY_STATE_FLOATERS = [
+  { id: 0, char: "A", left: 24, delay: 0, duration: 3.4, size: 0.7, offsetY: -72, offsetX: -10, rotate: -6 },
+  { id: 1, char: "B", left: 36, delay: 0.6, duration: 4.1, size: 0.6, offsetY: -88, offsetX: 8, rotate: 5 },
+  { id: 2, char: "C", left: 48, delay: 1.2, duration: 3.8, size: 0.82, offsetY: -66, offsetX: -6, rotate: -4 },
+  { id: 3, char: "✦", left: 60, delay: 1.8, duration: 4.5, size: 0.65, offsetY: -94, offsetX: 12, rotate: 8 },
+  { id: 4, char: "~", left: 72, delay: 2.4, duration: 3.6, size: 0.75, offsetY: -78, offsetX: -12, rotate: -7 },
+  { id: 5, char: "❋", left: 30, delay: 3.0, duration: 4.3, size: 0.58, offsetY: -84, offsetX: 6, rotate: 4 },
+  { id: 6, char: "…", left: 66, delay: 3.6, duration: 3.9, size: 0.78, offsetY: -70, offsetX: -4, rotate: 3 },
+];
 
 /**
  * EmptyState v2 — animated SVG book illustration, floating letter fragments,
@@ -36,22 +44,8 @@ export function EmptyState({
 }: EmptyStateProps) {
   const iconClass = VARIANT_ICON[variant];
 
-  // Generate random floaters
-  const floaters = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) => ({
-        id: i,
-        char: FLOATING_CHARS[i % FLOATING_CHARS.length],
-        left: 20 + Math.random() * 60,
-        delay: i * 0.6,
-        duration: 3 + Math.random() * 2,
-        size: 0.55 + Math.random() * 0.35,
-      })),
-    []
-  );
-
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -71,8 +65,8 @@ export function EmptyState({
 
       {/* Floating letter fragments */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        {floaters.map((f) => (
-          <motion.span
+        {EMPTY_STATE_FLOATERS.map((f) => (
+          <m.span
             key={f.id}
             className="absolute font-display italic"
             style={{
@@ -84,9 +78,9 @@ export function EmptyState({
             }}
             animate={{
               opacity: [0, 0.25, 0],
-              y: [0, -60 - Math.random() * 40],
-              x: [0, (Math.random() - 0.5) * 30],
-              rotate: [0, (Math.random() - 0.5) * 20],
+              y: [0, f.offsetY],
+              x: [0, f.offsetX],
+              rotate: [0, f.rotate],
             }}
             transition={{
               duration: f.duration,
@@ -96,13 +90,13 @@ export function EmptyState({
             }}
           >
             {f.char}
-          </motion.span>
+          </m.span>
         ))}
       </div>
 
       {/* Animated icon halo */}
       <div className="relative mb-6">
-        <motion.div
+        <m.div
           aria-hidden
           animate={{
             scale: [1, 1.12, 1],
@@ -119,13 +113,13 @@ export function EmptyState({
         />
 
         {/* SVG Book illustration */}
-        <motion.div
+        <m.div
           animate={{ y: [0, -5, 0] }}
           transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
           className="relative flex h-20 w-20 items-center justify-center"
         >
           <BookIllustration variant={variant} />
-        </motion.div>
+        </m.div>
       </div>
 
       <h3
@@ -143,7 +137,7 @@ export function EmptyState({
         </p>
       )}
       {action && <div className="mt-6 relative z-10">{action}</div>}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -159,7 +153,7 @@ function BookIllustration({ variant }: { variant: string }) {
       xmlns="http://www.w3.org/2000/svg"
     >
       {/* Book spine */}
-      <motion.rect
+      <m.rect
         x="14"
         y="12"
         width="4"
@@ -173,7 +167,7 @@ function BookIllustration({ variant }: { variant: string }) {
       />
 
       {/* Left page */}
-      <motion.path
+      <m.path
         d="M18 12 L32 14 L32 54 L18 52 Z"
         fill="var(--paper-soft)"
         stroke="var(--blue-light)"
@@ -184,7 +178,7 @@ function BookIllustration({ variant }: { variant: string }) {
       />
 
       {/* Right page — subtle oscillation */}
-      <motion.path
+      <m.path
         d="M32 14 L48 12 L48 52 L32 54 Z"
         fill="var(--surface)"
         stroke="var(--blue-light)"
@@ -200,7 +194,7 @@ function BookIllustration({ variant }: { variant: string }) {
 
       {/* Text lines on right page */}
       {[0, 1, 2, 3].map((i) => (
-        <motion.line
+        <m.line
           key={i}
           x1="35"
           y1={22 + i * 6}
@@ -221,7 +215,7 @@ function BookIllustration({ variant }: { variant: string }) {
 
       {/* Decorative variant icon above book */}
       {variant === "books" && (
-        <motion.circle
+        <m.circle
           cx="32"
           cy="8"
           r="2"
@@ -231,7 +225,7 @@ function BookIllustration({ variant }: { variant: string }) {
         />
       )}
       {variant === "search" && (
-        <motion.circle
+        <m.circle
           cx="42"
           cy="8"
           r="4"
@@ -243,7 +237,7 @@ function BookIllustration({ variant }: { variant: string }) {
         />
       )}
       {variant === "review" && (
-        <motion.path
+        <m.path
           d="M30 6 Q32 2 34 6"
           stroke="var(--pink-soft)"
           strokeWidth="1.2"
@@ -266,7 +260,7 @@ function DashedBorder() {
       aria-hidden
       style={{ borderRadius: "inherit" }}
     >
-      <motion.rect
+      <m.rect
         x="0.75"
         y="0.75"
         width="calc(100% - 1.5px)"

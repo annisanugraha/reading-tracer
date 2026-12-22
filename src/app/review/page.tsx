@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { motion, LayoutGroup, AnimatePresence } from "framer-motion";
+import { m, LayoutGroup, AnimatePresence } from "framer-motion";
 import { useBooks } from "@/hooks/useBooks";
 import { EmptyState, ReviewCard } from "@/components/book";
 
@@ -43,7 +43,7 @@ export default function ReviewPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <motion.div
+          <m.div
             animate={{ rotate: 360 }}
             transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
             className="h-7 w-7 rounded-full"
@@ -61,7 +61,7 @@ export default function ReviewPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-3 pb-24 pt-28 sm:px-6">
       {/* ── Header ─────────────────────────────────────────── */}
-      <motion.header
+      <m.header
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
@@ -123,7 +123,7 @@ export default function ReviewPage() {
                     }}
                   >
                     {active && (
-                      <motion.span
+                      <m.span
                         layoutId="review-sort-active"
                         className="absolute inset-0 rounded-full"
                         style={{
@@ -145,7 +145,7 @@ export default function ReviewPage() {
             </LayoutGroup>
           </div>
         )}
-      </motion.header>
+      </m.header>
 
       {/* ── Grid ───────────────────────────────────────────── */}
       {sorted.length === 0 ? (
@@ -161,7 +161,7 @@ export default function ReviewPage() {
           }
         />
       ) : (
-        <motion.div
+        <m.div
           initial="hidden"
           animate="show"
           variants={{
@@ -172,7 +172,7 @@ export default function ReviewPage() {
         >
           <AnimatePresence mode="popLayout">
             {sorted.map((b) => (
-              <motion.div
+              <m.div
                 key={b.id}
                 layout
                 variants={{
@@ -202,10 +202,10 @@ export default function ReviewPage() {
                   }
                   href={`/koleksi/${b.id}`}
                 />
-              </motion.div>
+              </m.div>
             ))}
           </AnimatePresence>
-        </motion.div>
+        </m.div>
       )}
 
       <div className="flex justify-center pt-2">
