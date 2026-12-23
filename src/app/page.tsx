@@ -1,69 +1,111 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef, type PointerEvent } from "react";
 import {
   m,
   useMotionValue,
   useReducedMotion,
+  useScroll,
   useSpring,
   useTransform,
   type Variants,
 } from "framer-motion";
 import { useBooks } from "@/hooks/useBooks";
 import { useAtmosphere } from "@/components/providers/AtmosphereProvider";
-import { BookCard } from "@/components/book/BookCard";
-import { StatCard } from "@/components/book/StatCard";
-import { EmptyState } from "@/components/book/EmptyState";
+import { Book3D } from "@/components/book/Book3D";
+import { formatAngka, formatTanggal, hitungProgress } from "@/lib/utils";
 import type { Book } from "@/lib/types";
 
-/* ── Motion presets ─────────────────────────────────────────── */
-const stagger = (delay = 0): Variants => ({
+const EASE_ATELIER = [0.22, 1, 0.36, 1] as const;
+
+const staggerList = (delay = 0): Variants => ({
   hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: delay } },
+  show: { transition: { staggerChildren: 0.07, delayChildren: delay } },
 });
 
-const itemSpring: Variants = {
-  hidden: { opacity: 0, y: 16, scale: 0.98 },
+const revealItem: Variants = {
+  hidden: { opacity: 0, y: 18 },
   show: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { type: "spring", stiffness: 200, damping: 24 },
+    transition: { duration: 0.55, ease: EASE_ATELIER },
   },
 };
 
-/* ── Section heading ────────────────────────────────────────── */
-function SectionHeading({
-  eyebrow,
+/* ── Editorial Section Header ────────────────────────────────── */
+function EditorialSectionHeader({
+  kicker,
   title,
   href,
   linkLabel,
 }: {
-  eyebrow?: string;
+  kicker: string;
   title: React.ReactNode;
   href?: string;
   linkLabel?: string;
 }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-6">
-      <div>
-        {eyebrow && <div className="eyebrow mb-2.5">{eyebrow}</div>}
-        <h2 className="heading-section text-[1.55rem] sm:text-[1.8rem]">
-          {title}
-        </h2>
+    <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <p className="editorial-kicker mb-2.5">{kicker}</p>
+        <h2 className="editorial-section-title text-balance">{title}</h2>
       </div>
       {href && linkLabel && (
-        <Link href={href} className="section-link shrink-0">
-          {linkLabel}
-          <i className="ri-arrow-right-line" style={{ fontSize: "0.85rem" }} />
+        <Link href={href} className="editorial-link shrink-0 self-start sm:self-end">
+          <span>{linkLabel}</span>
+          <i className="ri-arrow-right-line" aria-hidden="true" />
         </Link>
       )}
     </div>
   );
 }
 
-/* ── Page ───────────────────────────────────────────────────── */
+/* ── Open Editorial Empty Notice (no card prison) ────────────── */
+function EditorialEmpty({
+  title,
+  description,
+  href,
+  actionLabel,
+}: {
+  title: string;
+  description: string;
+  href?: string;
+  actionLabel?: string;
+}) {
+  return (
+    <div
+      className="flex flex-col items-start justify-between gap-5 py-10 sm:flex-row sm:items-center"
+      style={{
+        borderTop: "1px solid var(--hairline)",
+        borderBottom: "1px solid var(--hairline)",
+      }}
+    >
+      <div className="max-w-lg">
+        <p
+          className="font-display text-[1.2rem] font-normal"
+          style={{ color: "var(--ink)" }}
+        >
+          {title}
+        </p>
+        <p
+          className="mt-1.5 text-[0.9rem] leading-relaxed"
+          style={{ color: "var(--ink-mid)" }}
+        >
+          {description}
+        </p>
+      </div>
+      {href && actionLabel && (
+        <Link href={href} className="btn btn-ink shrink-0">
+          <i className="ri-book-open-line" aria-hidden="true" />
+          {actionLabel}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/* ── Page ────────────────────────────────────────────────────── */
 export default function DashboardPage() {
   const { books, siap, statistik } = useBooks();
   const { motionPaused } = useAtmosphere();
@@ -80,6 +122,14 @@ export default function DashboardPage() {
     [books]
   );
 
+  const bukuTerbaru = useMemo(
+    () =>
+      [...books].sort((a, b) =>
+        (b.tanggalDitambahkan ?? "").localeCompare(a.tanggalDitambahkan ?? "")
+      )[0] ?? null,
+    [books]
+  );
+
   const baruSelesai = useMemo(
     () =>
       books
@@ -90,6 +140,9 @@ export default function DashboardPage() {
         .slice(0, 6),
     [books]
   );
+
+  const heroBook = sedangDibaca[0] ?? bukuTerbaru;
+  const isHeroActive = Boolean(sedangDibaca[0]);
 
   if (!siap) {
     return (
@@ -107,205 +160,349 @@ export default function DashboardPage() {
             borderTopColor: "var(--accent)",
           }}
         />
-        <p className="label-meta opacity-80">Menyiapkan ruang baca…</p>
+        <p className="editorial-kicker">Menyiapkan ruang baca…</p>
       </div>
     );
   }
 
   const listInitial = reduceMotion ? false : "hidden";
-  const itemProps = reduceMotion ? {} : { variants: itemSpring };
+  const itemProps = reduceMotion ? {} : { variants: revealItem };
+
+  const statItems = [
+    {
+      label: "Total Buku",
+      value: formatAngka(statistik.total),
+      hint: `${formatAngka(statistik.selesai)} selesai`,
+      accent: "var(--ink)",
+    },
+    {
+      label: "Sedang Dibaca",
+      value: formatAngka(statistik.sedang),
+      hint: "Aktif sekarang",
+      accent: "var(--accent)",
+    },
+    {
+      label: "Selesai",
+      value: formatAngka(statistik.selesai),
+      hint: `${formatAngka(statistik.berhenti)} berhenti`,
+      accent: "var(--accent-rose)",
+    },
+    {
+      label: "Halaman Dibaca",
+      value: formatAngka(statistik.totalHalamanDibaca),
+      hint: "Sepanjang waktu",
+      accent: "var(--ink)",
+    },
+    {
+      label: "Rata-rata Rating",
+      value: statistik.rataRating > 0 ? statistik.rataRating.toFixed(1) : "—",
+      hint: statistik.rataRating > 0 ? "skala 5,0" : "belum ada review",
+      accent: "var(--accent-purple)",
+    },
+  ];
 
   return (
-    <>
-      {/* ════ HERO (workspace-first, 2-col desktop) ════════════ */}
-      <div className="mx-auto w-full max-w-6xl px-3 pt-24 sm:px-6 sm:pt-28">
-        <HeroSection
-          bukuAktif={sedangDibaca[0] ?? null}
-          statistik={statistik}
-          reduceMotion={reduceMotion}
-        />
-      </div>
+    <div className="mx-auto w-full max-w-7xl px-4 pb-28 pt-24 sm:px-8 sm:pt-32">
+      {/* ════ 1. HERO SALON EDITORIAL (7fr : 5fr) ════════════════ */}
+      <HeroSalon
+        featuredBook={heroBook}
+        isActiveReading={isHeroActive}
+        statistik={statistik}
+        reduceMotion={reduceMotion}
+      />
 
-      {/* ════ REST OF PAGE ════════════════════════════════════ */}
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-3 pb-24 sm:px-6">
-        {/* ════ STATISTIK ═══════════════════════════════════ */}
-        <section aria-label="Statistik">
-          <SectionHeading
-            eyebrow="Atelier Notes"
-            title={
-              <>
-                Angka-angka <em>dari rakmu</em>
-              </>
-            }
+      <hr className="editorial-rule my-14 sm:my-20" />
+
+      {/* ════ 2. ANGKA STATISTIK EDITORIAL ═══════════════════════ */}
+      <section aria-label="Statistik bacaan">
+        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="editorial-kicker mb-2">01 · Ikhtisar Arsip</p>
+            <h2 className="editorial-section-title">
+              Angka dari <em>rakmu</em>
+            </h2>
+          </div>
+          <p
+            className="font-mono text-[0.72rem] uppercase tracking-[0.08em]"
+            style={{ color: "var(--ink-mid)" }}
+          >
+            {formatAngka(statistik.mauDibaca)} menunggu dibaca
+          </p>
+        </div>
+
+        <m.dl
+          variants={reduceMotion ? undefined : staggerList()}
+          initial={listInitial}
+          whileInView={reduceMotion ? undefined : "show"}
+          viewport={{ once: true, margin: "-60px" }}
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+          style={{
+            borderTop: "1px solid var(--hairline)",
+            borderBottom: "1px solid var(--hairline)",
+          }}
+        >
+          {statItems.map((stat, idx) => (
+            <m.div
+              key={stat.label}
+              {...itemProps}
+              className={`flex min-w-0 flex-col justify-between gap-4 py-7 pr-4 sm:py-8 sm:pr-6 ${
+                idx === 4 ? "col-span-2 sm:col-span-1" : ""
+              } ${idx > 0 ? "lg:border-l lg:border-[var(--hairline)] lg:pl-6" : ""} ${
+                idx % 2 === 1 ? "border-l border-[var(--hairline)] pl-4 sm:border-l-0 sm:pl-0" : ""
+              } ${
+                idx >= 2 ? "border-t border-[var(--hairline)] lg:border-t-0" : ""
+              } ${
+                idx === 1 || idx === 2 || idx === 4
+                  ? "sm:border-l sm:border-[var(--hairline)] sm:pl-6"
+                  : ""
+              } ${idx === 3 ? "sm:border-t sm:border-[var(--hairline)] lg:border-t-0" : ""}`}
+            >
+              <dt className="editorial-kicker">{stat.label}</dt>
+              <div>
+                <dd
+                  className="editorial-stat-figure num-ticker truncate"
+                  style={{ color: stat.accent }}
+                >
+                  {stat.value}
+                </dd>
+                <p
+                  className="mt-2 font-mono text-[0.68rem] tracking-[0.04em]"
+                  style={{ color: "var(--ink-mid)" }}
+                >
+                  {stat.hint}
+                </p>
+              </div>
+            </m.div>
+          ))}
+        </m.dl>
+      </section>
+
+      <hr className="editorial-rule my-14 sm:my-20" />
+
+      {/* ════ 3. KURASI RAK TERBUKA — LEMBAR YANG TERBUKA ════════ */}
+      <section aria-label="Sedang dibaca">
+        <EditorialSectionHeader
+          kicker="02 · Sedang Dibaca"
+          title={
+            <>
+              Lembar yang <em>terbuka</em>
+            </>
+          }
+          href="/koleksi?status=sedang-dibaca"
+          linkLabel="Lihat semua"
+        />
+
+        {sedangDibaca.length === 0 ? (
+          <EditorialEmpty
+            title="Belum ada buku di rak ini."
+            description="Tandai satu buku sebagai Sedang Dibaca untuk mulai mencatat progres halaman."
+            href="/koleksi"
+            actionLabel="Buka Koleksi"
           />
+        ) : (
           <m.div
-            variants={reduceMotion ? undefined : stagger()}
+            variants={reduceMotion ? undefined : staggerList()}
             initial={listInitial}
             whileInView={reduceMotion ? undefined : "show"}
             viewport={{ once: true, margin: "-60px" }}
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+            className="grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3"
           >
-            <m.div {...itemProps}>
-              <StatCard
-                label="Total Buku"
-                value={statistik.total}
-                hint={`${statistik.selesai} selesai`}
-                icon="ri-book-shelf-line"
-                accent="pale"
-              />
-            </m.div>
-            <m.div {...itemProps}>
-              <StatCard
-                label="Sedang Dibaca"
-                value={statistik.sedang}
-                hint="Aktif sekarang"
-                icon="ri-book-open-line"
-                accent="blue"
-              />
-            </m.div>
-            <m.div {...itemProps}>
-              <StatCard
-                label="Selesai"
-                value={statistik.selesai}
-                hint={`${statistik.berhenti} berhenti`}
-                icon="ri-checkbox-circle-line"
-                accent="pink"
-              />
-            </m.div>
-            <m.div {...itemProps}>
-              <StatCard
-                label="Halaman Dibaca"
-                value={statistik.totalHalamanDibaca}
-                hint="sepanjang waktu"
-                icon="ri-file-text-line"
-                accent="mauve"
-              />
-            </m.div>
-            <m.div
-              {...itemProps}
-              className="col-span-2 sm:col-span-1"
-            >
-              <StatCard
-                label="Rata-rata Rating"
-                value={
-                  statistik.rataRating > 0
-                    ? `★ ${statistik.rataRating}`
-                    : "—"
-                }
-                hint={
-                  statistik.rataRating > 0
-                    ? "dari reviewmu"
-                    : "belum ada review"
-                }
-                icon="ri-star-half-line"
-                accent="mute"
-              />
-            </m.div>
+            {sedangDibaca.map((book) => {
+              const pct = hitungProgress(book);
+              return (
+                <m.article key={book.id} {...itemProps} className="min-w-0">
+                  <Link
+                    href={`/koleksi/${book.id}`}
+                    className="group flex flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]"
+                  >
+                    {/* Naked Book3D standing above thin shelf rule */}
+                    <div className="flex items-end justify-start pb-5 pt-2">
+                      <Book3D
+                        size="md"
+                        cover={book.coverUrl}
+                        judul={book.judul}
+                        penulis={book.penulis}
+                        totalHalaman={book.totalHalaman}
+                      />
+                    </div>
+                    <div className="editorial-shelf-line" />
+
+                    {/* Editorial metadata below shelf */}
+                    <div className="mt-4 flex flex-col gap-1.5">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h3
+                          className="font-display line-clamp-1 text-[1.2rem] font-normal tracking-tight transition-colors duration-300 group-hover:text-[var(--accent)]"
+                          style={{ color: "var(--ink)" }}
+                        >
+                          {book.judul}
+                        </h3>
+                        <span
+                          className="num-ticker shrink-0 font-mono text-[0.72rem] font-medium"
+                          style={{ color: "var(--accent)" }}
+                        >
+                          {pct}%
+                        </span>
+                      </div>
+
+                      <p
+                        className="truncate text-[0.84rem]"
+                        style={{ color: "var(--ink-mid)" }}
+                      >
+                        {book.penulis}
+                      </p>
+
+                      {/* Hairline progress track */}
+                      <div
+                        className="mt-2 h-[2px] w-full overflow-hidden"
+                        style={{ background: "var(--hairline)" }}
+                      >
+                        <div
+                          className="h-full transition-all duration-500"
+                          style={{
+                            width: `${pct}%`,
+                            background: "var(--accent)",
+                          }}
+                        />
+                      </div>
+
+                      <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[0.68rem]">
+                        <span
+                          className="num-ticker"
+                          style={{ color: "var(--ink-mid)" }}
+                        >
+                          hal. {formatAngka(book.halamanTerbaca)} /{" "}
+                          {formatAngka(book.totalHalaman)}
+                        </span>
+                        <span
+                          className="inline-flex items-center gap-1 uppercase tracking-[0.08em] transition-transform duration-300 group-hover:translate-x-0.5"
+                          style={{ color: "var(--ink)" }}
+                        >
+                          Lanjut
+                          <i
+                            className="ri-arrow-right-line"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                </m.article>
+              );
+            })}
           </m.div>
-        </section>
+        )}
+      </section>
 
-        {/* ════ SEDANG DIBACA ══════════════════════════════ */}
-        <section aria-label="Sedang dibaca">
-          <SectionHeading
-            eyebrow="In Progress"
-            title={
-              <>
-                Lembar yang <em>terbuka</em>
-              </>
-            }
-            href="/koleksi?status=sedang-dibaca"
-            linkLabel="Lihat semua"
+      <hr className="editorial-rule my-14 sm:my-20" />
+
+      {/* ════ 4. KURASI RAK TERBUKA — KISAH YANG USAI ════════════ */}
+      <section aria-label="Baru selesai">
+        <EditorialSectionHeader
+          kicker="03 · Baru Selesai"
+          title={
+            <>
+              Kisah yang <em>usai</em>
+            </>
+          }
+          href="/review"
+          linkLabel="Buka jurnal review"
+        />
+
+        {baruSelesai.length === 0 ? (
+          <EditorialEmpty
+            title="Belum ada buku di rak ini."
+            description="Buku yang sudah ditandai selesai akan tersusun rapi di sini."
+            href="/koleksi"
+            actionLabel="Lihat Koleksi"
           />
-          {sedangDibaca.length === 0 ? (
-            <EmptyState
-              variant="books"
-              title="Belum ada buku di rak ini."
-              description="Tandai satu buku sebagai Sedang Dibaca untuk mulai mencatat progres halaman."
-              action={
-                <Link href="/koleksi" className="btn btn-ink">
-                  <i className="ri-book-open-line" />
-                  Buka Koleksi
+        ) : (
+          <m.div
+            variants={reduceMotion ? undefined : staggerList(0.04)}
+            initial={listInitial}
+            whileInView={reduceMotion ? undefined : "show"}
+            viewport={{ once: true, margin: "-60px" }}
+            className="grid grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {baruSelesai.map((book) => (
+              <m.article key={book.id} {...itemProps} className="min-w-0">
+                <Link
+                  href={`/koleksi/${book.id}`}
+                  className="group flex flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]"
+                >
+                  <div className="flex items-end justify-start pb-5 pt-2">
+                    <Book3D
+                      size="md"
+                      cover={book.coverUrl}
+                      judul={book.judul}
+                      penulis={book.penulis}
+                      totalHalaman={book.totalHalaman}
+                    />
+                  </div>
+                  <div className="editorial-shelf-line" />
+
+                  <div className="mt-4 flex flex-col gap-1.5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <h3
+                        className="font-display line-clamp-1 text-[1.18rem] font-normal tracking-tight transition-colors duration-300 group-hover:text-[var(--accent)]"
+                        style={{ color: "var(--ink)" }}
+                      >
+                        {book.judul}
+                      </h3>
+                      {book.review?.rating ? (
+                        <span
+                          className="num-ticker shrink-0 font-mono text-[0.72rem] font-medium"
+                          style={{ color: "var(--accent-rose)" }}
+                          aria-label={`Rating ${book.review.rating} dari 5`}
+                        >
+                          ★ {book.review.rating.toFixed(1)}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <p
+                      className="truncate text-[0.84rem]"
+                      style={{ color: "var(--ink-mid)" }}
+                    >
+                      {book.penulis}
+                    </p>
+
+                    <div
+                      className="mt-2 flex items-center justify-between gap-2 pt-2 font-mono text-[0.68rem]"
+                      style={{ borderTop: "1px solid var(--hairline)" }}
+                    >
+                      <span style={{ color: "var(--ink-mid)" }}>
+                        {book.tanggalSelesai
+                          ? formatTanggal(book.tanggalSelesai)
+                          : "Selesai"}
+                      </span>
+                      <span
+                        className="inline-flex items-center gap-1 uppercase tracking-[0.08em] transition-transform duration-300 group-hover:translate-x-0.5"
+                        style={{ color: "var(--ink)" }}
+                      >
+                        Detail
+                        <i className="ri-arrow-right-line" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </div>
                 </Link>
-              }
-            />
-          ) : (
-            <m.div
-              variants={reduceMotion ? undefined : stagger()}
-              initial={listInitial}
-              whileInView={reduceMotion ? undefined : "show"}
-              viewport={{ once: true, margin: "-60px" }}
-              className="grid grid-cols-1 gap-3 md:grid-cols-2"
-            >
-              {sedangDibaca.map((b) => (
-                <m.div key={b.id} {...itemProps}>
-                  <BookCard
-                    cover={b.coverUrl}
-                    judul={b.judul}
-                    penulis={b.penulis}
-                    status={b.status}
-                    totalHalaman={b.totalHalaman}
-                    halamanTerbaca={b.halamanTerbaca}
-                    href={`/koleksi/${b.id}`}
-                  />
-                </m.div>
-              ))}
-            </m.div>
-          )}
-        </section>
-
-        {/* ════ BARU SELESAI ═══════════════════════════════ */}
-        <section aria-label="Baru selesai">
-          <SectionHeading
-            eyebrow="Recently Closed"
-            title={
-              <>
-                Kisah yang <em>usai</em>
-              </>
-            }
-            href="/review"
-            linkLabel="Lihat review"
-          />
-          {baruSelesai.length === 0 ? (
-            <EmptyState
-              variant="review"
-              title="Belum ada buku yang selesai dibaca."
-              description="Buku yang sudah ditandai selesai akan tersusun rapi di sini."
-            />
-          ) : (
-            <m.div
-              variants={reduceMotion ? undefined : stagger(0.04)}
-              initial={listInitial}
-              whileInView={reduceMotion ? undefined : "show"}
-              viewport={{ once: true, margin: "-60px" }}
-              className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"
-            >
-              {baruSelesai.map((b) => (
-                <m.div key={b.id} {...itemProps}>
-                  <BookCard
-                    cover={b.coverUrl}
-                    judul={b.judul}
-                    penulis={b.penulis}
-                    status={b.status}
-                    rating={b.review?.rating}
-                    href={`/koleksi/${b.id}`}
-                  />
-                </m.div>
-              ))}
-            </m.div>
-          )}
-        </section>
-      </div>
-    </>
+              </m.article>
+            ))}
+          </m.div>
+        )}
+      </section>
+    </div>
   );
 }
 
-/* ── Hero — compact 2-column, calm, LCP-safe ────────────────── */
-function HeroSection({
-  bukuAktif,
+/* ── Hero Salon: 7fr : 5fr asymmetric open layout ────────────── */
+function HeroSalon({
+  featuredBook,
+  isActiveReading,
   statistik,
   reduceMotion,
 }: {
-  bukuAktif: Book | null;
+  featuredBook: Book | null;
+  isActiveReading: boolean;
   statistik: {
     total: number;
     sedang: number;
@@ -314,328 +511,206 @@ function HeroSection({
   reduceMotion: boolean;
 }) {
   const heroRef = useRef<HTMLElement>(null);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const smx = useSpring(mx, { stiffness: 55, damping: 20 });
-  const smy = useSpring(my, { stiffness: 55, damping: 20 });
-  const blob2X = useTransform(smx, (v) => v * -0.5);
-  const blob2Y = useTransform(smy, (v) => v * -0.5);
 
-  useEffect(() => {
-    if (reduceMotion) {
-      mx.set(0);
-      my.set(0);
-      return;
-    }
+  /* Scroll-linked gentle vertical drift on the open 3D stage */
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const stageScrollY = useTransform(scrollYProgress, [0, 1], [0, 24]);
 
-    const onMove = (e: MouseEvent) => {
-      const el = heroRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      mx.set(x * 18);
-      my.set(y * 18);
-    };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
-  }, [mx, my, reduceMotion]);
+  /* Pointer-responsive tilt on the open 3D stage (idle net angle ≈ -16deg) */
+  const pointerTiltY = useMotionValue(2);
+  const pointerTiltX = useMotionValue(0);
+  const smoothTiltY = useSpring(pointerTiltY, { stiffness: 140, damping: 24 });
+  const smoothTiltX = useSpring(pointerTiltX, { stiffness: 140, damping: 24 });
 
-  const liveMetaText = bukuAktif
-    ? `Sedang dibaca · ${bukuAktif.judul} · hal. ${bukuAktif.halamanTerbaca}/${bukuAktif.totalHalaman}`
-    : "Arsip bacaan pribadi";
+  const handleStagePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    pointerTiltY.set(2 + nx * 10);
+    pointerTiltX.set(-ny * 6);
+  };
 
-  const activeProgress =
-    bukuAktif && bukuAktif.totalHalaman > 0
-      ? Math.min(
-          100,
-          Math.max(
-            0,
-            Math.round((bukuAktif.halamanTerbaca / bukuAktif.totalHalaman) * 100)
-          )
-        )
-      : 0;
+  const handleStagePointerLeave = () => {
+    pointerTiltY.set(2);
+    pointerTiltX.set(0);
+  };
+
+  const progressPct = featuredBook ? hitungProgress(featuredBook) : 0;
 
   return (
     <section
       ref={heroRef}
-      aria-label="Pembuka"
-      className="relative mb-10 w-full overflow-hidden px-6 py-7 text-left sm:mb-12 sm:px-8 sm:py-9 lg:px-10 lg:py-10"
-      style={{
-        borderRadius: "1.125rem",
-        border: "1px solid var(--hairline)",
-        background:
-          "linear-gradient(140deg, color-mix(in oklch, var(--sky-blob-1) 58%, transparent) 0%, color-mix(in oklch, var(--surface-elev) 84%, transparent) 48%, color-mix(in oklch, var(--sky-blob-2) 52%, transparent) 100%)",
-        boxShadow: "var(--shadow-float)",
-      }}
+      aria-label="Pembuka Editorial"
+      className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[7fr_5fr] lg:gap-14"
     >
-      {/* Subtle decorative ambient blobs */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <m.div
-          style={
-            reduceMotion
-              ? { animationPlayState: "paused" }
-              : { x: smx, y: smy }
-          }
-          className="blob-a morph-shape absolute -right-20 -top-20 h-[16rem] w-[16rem]"
+      {/* ── Panel Kiri (7fr): Editorial Typography & Hairline Metadata ── */}
+      <div className="flex min-w-0 flex-col items-start">
+        <p className="editorial-kicker mb-5">
+          Reading Atelier · Arsip Pribadi · {formatAngka(statistik.total)} Jilid
+        </p>
+
+        {/* LCP H1: static opacity: 1, max 1 italic word with 1 accent color */}
+        <h1 className="editorial-display text-balance" style={{ opacity: 1 }}>
+          Ruang tenang untuk <em>bacaan</em> yang bertahan.
+        </h1>
+
+        <p
+          className="mt-6 max-w-xl text-pretty text-[1rem] leading-relaxed sm:text-[1.06rem]"
+          style={{ color: "var(--ink-mid)" }}
         >
-          <div
-            className="h-full w-full"
-            style={{
-              background:
-                "radial-gradient(circle, var(--sky-blob-3) 0%, transparent 68%)",
-              filter: "blur(46px)",
-              borderRadius: "inherit",
-            }}
-          />
-        </m.div>
-        <m.div
-          style={
-            reduceMotion
-              ? { animationPlayState: "paused" }
-              : { x: blob2X, y: blob2Y }
-          }
-          className="blob-b morph-shape absolute -bottom-24 left-1/3 h-[14rem] w-[14rem]"
-        >
-          <div
-            className="h-full w-full"
-            style={{
-              background:
-                "radial-gradient(circle, var(--sky-blob-2) 0%, transparent 68%)",
-              filter: "blur(52px)",
-              borderRadius: "inherit",
-            }}
-          />
-        </m.div>
+          Catatan bacaan, progres halaman, dan kesan yang ingin disimpan.
+        </p>
+
+        {/* Hairline 1px metadata ledger */}
+        <dl className="mt-8 w-full max-w-xl">
+          <div className="editorial-meta-row">
+            <dt className="editorial-kicker shrink-0">Sedang dibaca</dt>
+            <dd
+              className="truncate text-right font-display text-[1rem]"
+              style={{ color: "var(--ink)" }}
+            >
+              {featuredBook ? featuredBook.judul : "Belum ada bacaan aktif"}
+            </dd>
+          </div>
+          <div className="editorial-meta-row">
+            <dt className="editorial-kicker shrink-0">Progres</dt>
+            <dd
+              className="num-ticker text-right font-mono text-[0.78rem]"
+              style={{ color: "var(--ink)" }}
+            >
+              {featuredBook
+                ? `hal. ${formatAngka(featuredBook.halamanTerbaca)} / ${formatAngka(
+                    featuredBook.totalHalaman
+                  )} · ${progressPct}%`
+                : "—"}
+            </dd>
+          </div>
+          <div className="editorial-meta-row">
+            <dt className="editorial-kicker shrink-0">Koleksi aktif</dt>
+            <dd
+              className="num-ticker text-right font-mono text-[0.78rem]"
+              style={{ color: "var(--ink-mid)" }}
+            >
+              {formatAngka(statistik.total)} buku ·{" "}
+              {formatAngka(statistik.sedang)} sedang dibaca ·{" "}
+              {formatAngka(statistik.selesai)} selesai
+            </dd>
+          </div>
+        </dl>
+
+        {/* 2 clean CTAs */}
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <Link href="/koleksi" className="btn btn-ink">
+            <i className="ri-book-open-line" aria-hidden="true" />
+            Buka Koleksi
+          </Link>
+          <Link href="/review" className="btn btn-paper">
+            <i className="ri-quill-pen-line" aria-hidden="true" />
+            Jurnal Review
+          </Link>
+        </div>
       </div>
 
-      {/* Hero content — 2 columns on desktop, stacked cleanly on mobile/tablet */}
-      <div className="relative z-10 grid grid-cols-1 items-center gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
-        {/* Left column — direct opacity: 1 for LCP */}
-        <div className="flex min-w-0 flex-col items-start">
-          <p
-            className="label-meta mb-3 max-w-full truncate"
-            style={{ color: "var(--ink-mid)", letterSpacing: "0.1em" }}
+      {/* ── Panel Kanan (5fr): Open Naked Book3D Stage ── */}
+      <div className="flex min-w-0 flex-col items-center lg:items-end">
+        {featuredBook ? (
+          <div
+            className="flex w-full max-w-sm flex-col items-center lg:items-end"
+            onPointerMove={handleStagePointerMove}
+            onPointerLeave={handleStagePointerLeave}
           >
-            {liveMetaText}
-          </p>
-
-          <h1
-            className="heading-hero text-balance"
-            style={{
-              fontSize: "clamp(1.75rem, 3.4vw, 2.65rem)",
-              lineHeight: 1.08,
-              opacity: 1,
-            }}
-          >
-            Ruang tenang untuk{" "}
-            <em style={{ color: "var(--accent)" }}>bacaan</em> yang bertahan.
-          </h1>
-
-          <p
-            className="mt-3.5 max-w-lg text-balance"
-            style={{
-              fontSize: "clamp(0.92rem, 1.08vw, 1.02rem)",
-              lineHeight: 1.6,
-              color: "var(--ink-mid)",
-            }}
-          >
-            Mencatat halaman, merawat ulasan, satu bab demi satu bab.
-          </p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-2.5">
-            <Link href="/koleksi" className="btn btn-ink">
-              <i className="ri-book-open-line" style={{ fontSize: "1rem" }} />
-              Buka Koleksi
-            </Link>
-            <Link href="/review" className="btn btn-paper">
-              <i className="ri-quill-pen-line" style={{ fontSize: "1rem" }} />
-              Lihat Review
-            </Link>
-          </div>
-        </div>
-
-        {/* Right column — companion card */}
-        <div className="w-full min-w-0">
-          {bukuAktif ? (
             <Link
-              href={`/koleksi/${bukuAktif.id}`}
-              className="group block w-full rounded-2xl p-4 sm:p-5 transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-              style={{
-                background: "var(--glass-base)",
-                backdropFilter: "blur(18px)",
-                WebkitBackdropFilter: "blur(18px)",
-                border: "1px solid var(--hairline)",
-                boxShadow: "var(--shadow-float)",
-              }}
+              href={`/koleksi/${featuredBook.id}`}
+              aria-label={`Buka detail ${featuredBook.judul}`}
+              className="group flex flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-[var(--focus-ring)] lg:items-end"
             >
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <span
-                  className="label-meta"
-                  style={{ fontSize: "0.6rem", color: "var(--ink-mid)" }}
-                >
-                  Lanjut Baca
-                </span>
-                <span
-                  className="num-ticker font-mono text-[0.68rem] font-medium"
-                  style={{ color: "var(--accent)" }}
-                >
-                  {activeProgress}%
-                </span>
-              </div>
-
-              <div className="flex items-center gap-4">
-                {bukuAktif.coverUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={bukuAktif.coverUrl}
-                    alt={`Cover ${bukuAktif.judul}`}
-                    className="h-20 w-14 shrink-0 rounded-md object-cover"
-                    style={{ boxShadow: "var(--shadow-cover)" }}
-                  />
-                ) : (
-                  <div
-                    className="flex h-20 w-14 shrink-0 items-center justify-center rounded-md font-display text-lg italic"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, var(--badge-blue) 0%, var(--badge-purple) 100%)",
-                      color: "var(--ink)",
-                      border: "1px solid var(--hairline)",
-                    }}
-                    aria-hidden="true"
-                  >
-                    {bukuAktif.judul.slice(0, 1).toUpperCase()}
-                  </div>
-                )}
-
-                <div className="min-w-0 flex-1">
-                  <p
-                    className="font-display line-clamp-2 text-[1.05rem] leading-snug"
-                    style={{ color: "var(--ink)" }}
-                  >
-                    {bukuAktif.judul}
-                  </p>
-                  <p
-                    className="mt-0.5 truncate text-[0.8rem]"
-                    style={{ color: "var(--ink-mid)" }}
-                  >
-                    {bukuAktif.penulis}
-                  </p>
-
-                  <div className="mt-3">
-                    <div
-                      className="h-1.5 w-full overflow-hidden rounded-full"
-                      style={{ background: "var(--paper-soft)" }}
-                    >
-                      <div
-                        className="h-full rounded-full transition-all duration-500"
-                        style={{
-                          width: `${activeProgress}%`,
-                          background:
-                            "linear-gradient(90deg, var(--accent), var(--accent-rose))",
-                        }}
-                      />
-                    </div>
-                    <p
-                      className="num-ticker mt-1.5 font-mono text-[0.66rem]"
-                      style={{ color: "var(--ink-mid)" }}
-                    >
-                      hal. {bukuAktif.halamanTerbaca}/{bukuAktif.totalHalaman}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </Link>
-          ) : (
-            <div
-              className="w-full rounded-2xl p-5 sm:p-6"
-              style={{
-                background: "var(--glass-base)",
-                backdropFilter: "blur(18px)",
-                WebkitBackdropFilter: "blur(18px)",
-                border: "1px solid var(--hairline)",
-                boxShadow: "var(--shadow-float)",
-              }}
-            >
-              <p
-                className="label-meta mb-3.5"
-                style={{ fontSize: "0.6rem", color: "var(--ink-mid)" }}
+              <m.div
+                style={
+                  reduceMotion
+                    ? undefined
+                    : {
+                        y: stageScrollY,
+                        perspective: 1200,
+                      }
+                }
+                className="flex items-center justify-center py-4 sm:py-6"
               >
-                Ringkasan Atelier
-              </p>
-
-              <div className="grid grid-cols-3 py-1">
-                <div className="px-3 py-2 text-center">
-                  <div
-                    className="num-ticker font-display text-[1.45rem] leading-none"
-                    style={{ color: "var(--ink)" }}
-                  >
-                    {statistik.total}
-                  </div>
-                  <div
-                    className="mt-1 font-mono text-[0.58rem] uppercase tracking-[0.1em]"
-                    style={{ color: "var(--ink-mid)" }}
-                  >
-                    Total
-                  </div>
-                </div>
-                <div
-                  className="px-3 py-2 text-center"
-                  style={{ borderLeft: "1px solid var(--hairline)" }}
+                <m.div
+                  style={
+                    reduceMotion
+                      ? undefined
+                      : {
+                          rotateY: smoothTiltY,
+                          rotateX: smoothTiltX,
+                        }
+                  }
                 >
-                  <div
-                    className="num-ticker font-display text-[1.45rem] leading-none"
-                    style={{ color: "var(--accent)" }}
-                  >
-                    {statistik.sedang}
-                  </div>
-                  <div
-                    className="mt-1 font-mono text-[0.58rem] uppercase tracking-[0.1em]"
-                    style={{ color: "var(--ink-mid)" }}
-                  >
-                    Aktif
-                  </div>
-                </div>
-                <div
-                  className="px-3 py-2 text-center"
-                  style={{ borderLeft: "1px solid var(--hairline)" }}
-                >
-                  <div
-                    className="num-ticker font-display text-[1.45rem] leading-none"
-                    style={{ color: "var(--accent-rose)" }}
-                  >
-                    {statistik.selesai}
-                  </div>
-                  <div
-                    className="mt-1 font-mono text-[0.58rem] uppercase tracking-[0.1em]"
-                    style={{ color: "var(--ink-mid)" }}
-                  >
-                    Selesai
-                  </div>
-                </div>
-              </div>
+                  <Book3D
+                    size="lg"
+                    cover={featuredBook.coverUrl}
+                    judul={featuredBook.judul}
+                    penulis={featuredBook.penulis}
+                    totalHalaman={featuredBook.totalHalaman}
+                  />
+                </m.div>
+              </m.div>
 
-              <div className="mt-4 flex items-center justify-between gap-2">
+              <div className="editorial-shelf-line mt-4" />
+
+              <div className="mt-4 flex w-full flex-col gap-1 text-center lg:text-right">
+                <span className="editorial-kicker">
+                  {isActiveReading ? "Pilihan Utama · Sedang Dibaca" : "Terbaru di Rak"}
+                </span>
                 <span
-                  className="text-[0.8rem]"
+                  className="font-display line-clamp-2 text-[1.25rem] leading-snug transition-colors duration-300 group-hover:text-[var(--accent)]"
+                  style={{ color: "var(--ink)" }}
+                >
+                  {featuredBook.judul}
+                </span>
+                <span
+                  className="truncate text-[0.86rem]"
                   style={{ color: "var(--ink-mid)" }}
                 >
-                  Siap memulai bacaan baru.
+                  {featuredBook.penulis}
                 </span>
-                <Link
-                  href="/koleksi"
-                  className="shrink-0 font-mono text-[0.66rem] uppercase tracking-[0.12em] underline-offset-4 hover:underline"
+                <span
+                  className="mt-2 inline-flex items-center justify-center gap-1.5 font-mono text-[0.7rem] uppercase tracking-[0.1em] transition-transform duration-300 group-hover:translate-x-0.5 lg:justify-end"
                   style={{ color: "var(--accent)" }}
                 >
-                  Ke Koleksi →
-                </Link>
+                  Buka detail buku
+                  <i className="ri-arrow-right-line" aria-hidden="true" />
+                </span>
               </div>
-            </div>
-          )}
-        </div>
+            </Link>
+          </div>
+        ) : (
+          <div
+            className="flex w-full max-w-sm flex-col items-start gap-4 py-8 lg:items-end lg:text-right"
+            style={{
+              borderTop: "1px solid var(--hairline)",
+              borderBottom: "1px solid var(--hairline)",
+            }}
+          >
+            <span className="editorial-kicker">Meja Baca Kosong</span>
+            <p
+              className="font-display text-[1.35rem] leading-snug"
+              style={{ color: "var(--ink)" }}
+            >
+              Belum ada buku di rak ini.
+            </p>
+            <p className="text-[0.88rem]" style={{ color: "var(--ink-mid)" }}>
+              Tambahkan buku pertama untuk menampilkannya di panggung utama.
+            </p>
+            <Link href="/koleksi" className="editorial-link mt-1">
+              <span>Tambah di Koleksi</span>
+              <i className="ri-arrow-right-line" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

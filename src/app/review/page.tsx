@@ -2,18 +2,33 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { m, LayoutGroup, AnimatePresence } from "framer-motion";
+import {
+  AnimatePresence,
+  LayoutGroup,
+  m,
+  useReducedMotion,
+} from "framer-motion";
 import { useBooks } from "@/hooks/useBooks";
-import { EmptyState, ReviewCard } from "@/components/book";
+import { useAtmosphere } from "@/components/providers/AtmosphereProvider";
+import { ReviewCard } from "@/components/book/ReviewCard";
+import { formatAngka } from "@/lib/utils";
 
 type SortMode = "rating" | "terbaru";
 
+const EASE_ATELIER = [0.22, 1, 0.36, 1] as const;
+
 export default function ReviewPage() {
   const { books, siap } = useBooks();
+  const { motionPaused } = useAtmosphere();
+  const prefersReduced = useReducedMotion();
+  const reduceMotion = Boolean(prefersReduced || motionPaused);
   const [sort, setSort] = useState<SortMode>("rating");
 
   const reviewed = useMemo(
-    () => books.filter((b) => b.status === "selesai" && b.review && b.review.rating > 0),
+    () =>
+      books.filter(
+        (b) => b.status === "selesai" && b.review && b.review.rating > 0
+      ),
     [books]
   );
 
@@ -23,7 +38,9 @@ export default function ReviewPage() {
       arr.sort((a, b) => {
         const rDiff = (b.review?.rating ?? 0) - (a.review?.rating ?? 0);
         if (rDiff !== 0) return rDiff;
-        return (b.review?.updatedAt ?? "").localeCompare(a.review?.updatedAt ?? "");
+        return (b.review?.updatedAt ?? "").localeCompare(
+          a.review?.updatedAt ?? ""
+        );
       });
     } else {
       arr.sort((a, b) =>
@@ -44,61 +61,105 @@ export default function ReviewPage() {
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <m.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+            animate={reduceMotion ? undefined : { rotate: 360 }}
+            transition={
+              reduceMotion
+                ? undefined
+                : { duration: 2, repeat: Infinity, ease: "linear" }
+            }
             className="h-7 w-7 rounded-full"
             style={{
-              border: "1.5px solid rgba(87,132,230,0.15)",
-              borderTopColor: "var(--blue-soft)",
+              border: "1.5px solid var(--border-control)",
+              borderTopColor: "var(--accent)",
             }}
           />
-          <p className="label-meta opacity-70">Memuat review…</p>
+          <p className="editorial-kicker">Memuat jurnal review…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-3 pb-24 pt-28 sm:px-6">
-      {/* ── Header ─────────────────────────────────────────── */}
-      <m.header
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between"
-      >
-        <div>
-          <div className="eyebrow mb-3">Personal Reviews</div>
+    <div className="mx-auto flex w-full max-w-7xl flex-col px-4 pb-28 pt-24 sm:px-8 sm:pt-32">
+      {/* ── Editorial Header & Rating Ledger ─────────────────── */}
+      <header className="grid grid-cols-1 gap-8 pb-10 lg:grid-cols-12 lg:items-end lg:gap-10">
+        <div className="min-w-0 lg:col-span-8">
+          <p className="editorial-kicker mb-4">Jurnal Kritis · Arsip Ulasan</p>
+          {/* Static opacity: 1 for LCP, max 1 italic word */}
           <h1
-            className="heading-display text-balance"
-            style={{ fontSize: "clamp(2rem, 5vw, 3.2rem)" }}
+            className="editorial-display text-balance"
+            style={{
+              fontSize: "clamp(2.65rem, 5.4vw, 4.75rem)",
+              opacity: 1,
+            }}
           >
             Riwayat <em>review</em>
           </h1>
           <p
-            className="body-lead mt-3 max-w-xl text-balance"
-            style={{ fontSize: "1rem" }}
+            className="mt-4 max-w-xl text-pretty text-[0.98rem] leading-relaxed"
+            style={{ color: "var(--ink-mid)" }}
           >
-            {reviewed.length === 0
-              ? "Belum ada review yang tercatat"
-              : `${reviewed.length} buku sudah direview${
-                  rataRating > 0
-                    ? ` · rata-rata ★ ${rataRating.toFixed(1)}`
-                    : ""
-                }`}
+            Catatan singkat setelah sampul terakhir ditutup.
           </p>
         </div>
 
+        {/* Typographic average rating summary */}
+        <div className="flex items-end justify-between gap-6 border-t border-[var(--hairline)] pt-5 lg:col-span-4 lg:justify-end lg:border-l lg:border-t-0 lg:border-[var(--hairline)] lg:pl-8 lg:pt-0">
+          <div className="lg:text-right">
+            <p className="editorial-kicker mb-1.5">Rata-rata Rating</p>
+            <p
+              className="editorial-stat-figure num-ticker"
+              style={{ color: "var(--accent-rose)" }}
+            >
+              {rataRating > 0 ? rataRating.toFixed(1) : "—"}
+              {rataRating > 0 && (
+                <span
+                  className="ml-1.5 font-mono text-[0.9rem] font-normal"
+                  style={{ color: "var(--ink-mid)" }}
+                >
+                  / 5
+                </span>
+              )}
+            </p>
+          </div>
+          <div
+            className="pl-6 text-right"
+            style={{ borderLeft: "1px solid var(--hairline)" }}
+          >
+            <p className="editorial-kicker mb-1.5">Tercatat</p>
+            <p
+              className="editorial-stat-figure num-ticker"
+              style={{ color: "var(--ink)" }}
+            >
+              {formatAngka(reviewed.length)}
+            </p>
+          </div>
+        </div>
+      </header>
+
+      {/* ── Hairline Control Strip ──────────────────────────── */}
+      <div
+        className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between"
+        style={{ borderTop: "1px solid var(--hairline)" }}
+      >
+        <p
+          className="font-mono text-[0.72rem] uppercase tracking-[0.08em]"
+          style={{ color: "var(--ink-mid)" }}
+        >
+          {reviewed.length === 0
+            ? "Belum ada ulasan tercatat"
+            : `Menampilkan ${formatAngka(sorted.length)} ulasan`}
+        </p>
+
         {reviewed.length > 0 && (
           <div
-            className="relative flex items-center self-start"
+            role="group"
+            aria-label="Urutkan ulasan"
+            className="relative inline-flex items-center self-start p-1 sm:self-auto"
             style={{
               background: "var(--paper-soft)",
-              border: "1px solid var(--hairline)",
+              border: "1px solid var(--border-control)",
               borderRadius: "9999px",
-              padding: "3px",
-              boxShadow:
-                "inset 2px 2px 5px rgba(11,25,87,0.04), inset -1px -1px 3px rgba(255,255,255,0.7)",
             }}
           >
             <LayoutGroup id="review-sort">
@@ -113,12 +174,12 @@ export default function ReviewPage() {
                   <button
                     key={opt.key}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setSort(opt.key)}
-                    className="relative px-4 py-1.5"
+                    className="relative px-4 py-1.5 font-sans text-[0.76rem] transition-colors"
                     style={{
-                      fontSize: "0.75rem",
                       fontWeight: active ? 600 : 500,
-                      color: active ? "var(--navy)" : "var(--ink-mid)",
+                      color: active ? "var(--btn-fg)" : "var(--ink-mid)",
                       zIndex: 1,
                     }}
                   >
@@ -127,15 +188,18 @@ export default function ReviewPage() {
                         layoutId="review-sort-active"
                         className="absolute inset-0 rounded-full"
                         style={{
-                          background: "var(--surface)",
-                          boxShadow:
-                            "0 2px 6px rgba(11,25,87,0.08), inset 0 1px 0 rgba(255,255,255,0.9)",
+                          background: "var(--btn-bg)",
+                          boxShadow: "var(--shadow-btn-active)",
                         }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 380,
-                          damping: 28,
-                        }}
+                        transition={
+                          reduceMotion
+                            ? { duration: 0 }
+                            : {
+                                type: "spring",
+                                stiffness: 360,
+                                damping: 30,
+                              }
+                        }
                       />
                     )}
                     <span className="relative z-10">{opt.label}</span>
@@ -145,73 +209,80 @@ export default function ReviewPage() {
             </LayoutGroup>
           </div>
         )}
-      </m.header>
+      </div>
 
-      {/* ── Grid ───────────────────────────────────────────── */}
+      {/* ── Editorial Review Spreads ────────────────────────── */}
       {sorted.length === 0 ? (
-        <EmptyState
-          variant="review"
-          title="Belum ada review"
-          description="Tandai sebuah buku sebagai Selesai dan tulis kesan pertamamu — halaman ini akan mulai terisi dengan suara-suara kecilmu."
-          action={
-            <Link href="/koleksi" className="btn btn-ink">
-              <i className="ri-book-open-line" />
-              Buka Koleksi
-            </Link>
-          }
-        />
-      ) : (
-        <m.div
-          initial="hidden"
-          animate="show"
-          variants={{
-            hidden: {},
-            show: { transition: { staggerChildren: 0.08 } },
+        <div
+          className="flex flex-col items-start justify-between gap-6 py-14 sm:flex-row sm:items-center"
+          style={{
+            borderTop: "1px solid var(--hairline)",
+            borderBottom: "1px solid var(--hairline)",
           }}
-          className="grid grid-cols-1 gap-4 md:grid-cols-2"
         >
-          <AnimatePresence mode="popLayout">
-            {sorted.map((b) => (
+          <div className="max-w-lg">
+            <p className="editorial-kicker mb-2">Halaman Kosong</p>
+            <h2
+              className="font-display text-[1.5rem] font-normal"
+              style={{ color: "var(--ink)" }}
+            >
+              Belum ada ulasan yang ditulis.
+            </h2>
+            <p
+              className="mt-2 text-[0.94rem] leading-relaxed"
+              style={{ color: "var(--ink-mid)" }}
+            >
+              Tandai sebuah buku sebagai Selesai dan simpan kesan pertamamu di
+              halaman detail buku.
+            </p>
+          </div>
+          <Link href="/koleksi" className="btn btn-ink shrink-0">
+            <i className="ri-book-open-line" aria-hidden="true" />
+            Buka Koleksi
+          </Link>
+        </div>
+      ) : (
+        <section
+          aria-label="Daftar ulasan buku"
+          style={{ borderBottom: "1px solid var(--hairline)" }}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {sorted.map((book) => (
               <m.div
-                key={b.id}
-                layout
-                variants={{
-                  hidden: { opacity: 0, y: 20 },
-                  show: {
-                    opacity: 1,
-                    y: 0,
-                    transition: {
-                      type: "spring",
-                      stiffness: 200,
-                      damping: 22,
-                    },
-                  },
-                }}
-                exit={{ opacity: 0, scale: 0.95 }}
+                key={book.id}
+                layout={!reduceMotion}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.4, ease: EASE_ATELIER }
+                }
+                exit={reduceMotion ? undefined : { opacity: 0 }}
               >
                 <ReviewCard
-                  cover={b.coverUrl}
-                  judul={b.judul}
-                  penulis={b.penulis}
-                  rating={b.review?.rating ?? 0}
-                  teksReview={b.review?.text ?? ""}
+                  cover={book.coverUrl}
+                  judul={book.judul}
+                  penulis={book.penulis}
+                  totalHalaman={book.totalHalaman}
+                  rating={book.review?.rating ?? 0}
+                  teksReview={book.review?.text ?? ""}
                   tanggal={
-                    b.review?.updatedAt ??
-                    b.tanggalSelesai ??
-                    b.tanggalDitambahkan
+                    book.review?.updatedAt ??
+                    book.tanggalSelesai ??
+                    book.tanggalDitambahkan
                   }
-                  href={`/koleksi/${b.id}`}
+                  href={`/koleksi/${book.id}`}
                 />
               </m.div>
             ))}
           </AnimatePresence>
-        </m.div>
+        </section>
       )}
 
-      <div className="flex justify-center pt-2">
-        <Link href="/" className="section-link">
-          <i className="ri-arrow-left-line" style={{ fontSize: "0.85rem" }} />
-          Kembali ke Atelier
+      {/* ── Footer Return Link ──────────────────────────────── */}
+      <div className="mt-12 flex justify-start">
+        <Link href="/" className="editorial-link">
+          <i className="ri-arrow-left-line" aria-hidden="true" />
+          <span>Kembali ke Atelier</span>
         </Link>
       </div>
     </div>
