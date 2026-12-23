@@ -42,3 +42,7 @@ next-env.d.ts
 
 *storybook.log
 storybook-static
+
+# third-party agent skills (keep project custom skill tracked)
+.agents/skills/*
+!.agents/skills/reading-atelier-craft/

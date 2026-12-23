@@ -98,3 +98,25 @@ Prinsip baku untuk seluruh fase pengembangan UI berikutnya (tanpa membuang DNA p
 - **Rasio warna 75 / 20 / 5:** 75% kanvas atmosfer `--surface` + tekstur kertas tipis, 20% tinta struktur `--ink` (Navy) & garis `1px`, 5% aksen; *glassmorphism* dibatasi eksklusif untuk floating `Navbar`, Popover, dan modal/drawer aktif.
 - **Tipografi editorial:** Display `Fraunces` raksasa (`clamp(3.25rem, 6.8vw, 6.25rem)`, *leading* rapat `0.96–1.05`, *tracking* negatif `-0.03em`) dipasangkan dengan label `JetBrains Mono` `11–12px` (`+0.08em`), maksimal 1 kata *italic* per tajuk.
 - **Kurva gerak tunggal:** Gunakan `--ease-atelier` (`cubic-bezier(0.22, 1, 0.36, 1)`) untuk gerak besar dan *spring* teredam tanpa *bounce* berlebih; transisi halaman maksimal `≤350–400ms`; `<h1>` LCP wajib `opacity: 1` statis.
+
+---
+
+## Hierarki Kebenaran, Ekosistem Skill, & Disiplin Lingkungan Windows
+
+1. **Hierarki Kebenaran (Anti-Konflik Skill):**
+   - `AGENTS.md` dan skill kustom `.agents/skills/reading-atelier-craft/SKILL.md` **selalu menang** atas rekomendasi gaya umum dari skill pihak ketiga (seperti `impeccable` maupun `emil-design-eng`). Floating `Navbar.tsx` (`z-40`) dan 4 fase OKLCH Pink–Biru–Ungu (+ Navy) tidak boleh dirombak sepihak.
+   - Aktifkan maksimal 2–3 skill yang relevan per sesi agar konteks tetap fokus.
+
+2. **Satu Sumber Aturan Motion:**
+   - Seluruh animasi dikunci pada **Framer Motion 12 (`m.*`)** dan CSS transisi/mask.
+   - **Dilarang** mencampur GSAP (`greensock/gsap-skills`, `kylezantos/design-motion-principles`) atau Three.js dengan Framer Motion 12.
+
+3. **Batas Heap Windows & Verifikasi Berurutan:**
+   - Pada mesin Windows PowerShell 5.1, jalankan gerbang verifikasi secara **berurutan (JANGAN paralel)** dengan batas heap 768 MB untuk build:
+     1. `npx tsc --noEmit`
+     2. `npm run lint`
+     3. `$env:NODE_OPTIONS='--max-old-space-size=768'; npm run build`
+
+4. **Disiplin Git (Branch `v2`):**
+   - Bekerja di branch `v2`. **HARAM** menjalankan `git add .` atau `git push --force`.
+   - Stage hanya berkas yang secara eksplisit termasuk cakupan tahap aktif; jangan pernah commit `.env.local`, fixture mock lokal, atau PDF pribadi.
