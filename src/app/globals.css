@@ -756,6 +756,87 @@ textarea {
   transition: transform 0.35s var(--ease-atelier);
 }
 
+.editorial-search-input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-control);
+  border-radius: 0;
+  padding: 0.65rem 2.25rem 0.65rem 1.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  color: var(--ink);
+  transition:
+    border-color 0.3s var(--ease-atelier),
+    background-color 0.3s var(--ease-atelier);
+}
+
+.editorial-search-input::placeholder {
+  color: var(--ink-mid);
+  font-style: italic;
+}
+
+.editorial-search-input:hover {
+  border-bottom-color: var(--ink);
+}
+
+.editorial-search-input:focus {
+  border-bottom-color: var(--focus-ring);
+  outline: none;
+}
+
+.editorial-search-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.editorial-index-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem 0.55rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-mid);
+  white-space: nowrap;
+  transition:
+    color 0.25s var(--ease-atelier),
+    background-color 0.25s var(--ease-atelier);
+}
+
+.editorial-index-tab:hover {
+  color: var(--ink);
+}
+
+.editorial-index-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.editorial-index-tab[aria-pressed="true"],
+.editorial-index-tab[data-active="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.editorial-index-row {
+  border-bottom: 1px solid var(--hairline);
+  transition:
+    background-color 0.25s var(--ease-atelier),
+    border-color 0.25s var(--ease-atelier);
+}
+
+.editorial-index-row:hover,
+.editorial-index-row:focus-within,
+.editorial-index-row[data-active="true"] {
+  background: color-mix(in oklch, var(--accent) 5%, transparent);
+}
+
 /* ================================================================
    NEUMORPHISM PRIMITIVES — reduced radius
    ================================================================ */
