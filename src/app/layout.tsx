@@ -97,12 +97,13 @@ export default function RootLayout({
         <MotionProvider>
           <AtmosphereProvider>
             <SmoothScrollProvider>
-              <CursorGlow />
-              <Navbar />
-              <main className="relative z-10 flex w-full flex-1 flex-col">
-                <PageTransition>{children}</PageTransition>
-              </main>
-              <footer className="relative z-10 px-3 py-10 sm:px-6 overflow-hidden">
+              <PageTransition>
+                <CursorGlow />
+                <Navbar />
+                <main className="relative z-10 flex w-full flex-1 flex-col">
+                  {children}
+                </main>
+                <footer className="relative z-10 px-3 py-10 sm:px-6 overflow-hidden">
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 text-center">
             {/* Ornamental gradient line */}
             <div className="ornament-line w-24" />
@@ -140,7 +141,8 @@ export default function RootLayout({
               © {new Date().getFullYear()} · Handcrafted with care
             </p>
           </div>
-              </footer>
+                </footer>
+              </PageTransition>
             </SmoothScrollProvider>
           </AtmosphereProvider>
         </MotionProvider>
