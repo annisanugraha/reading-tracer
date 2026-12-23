@@ -6,6 +6,7 @@ import { CursorGlow } from "@/components/book/CursorGlow";
 import { PageTransition } from "@/components/book/PageTransition";
 import { AtmosphereProvider } from "@/components/providers/AtmosphereProvider";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 
 const ANTI_FOUC_SCRIPT = `
 (function () {
@@ -95,12 +96,13 @@ export default function RootLayout({
       >
         <MotionProvider>
           <AtmosphereProvider>
-          <CursorGlow />
-          <Navbar />
-          <main className="relative z-10 flex w-full flex-1 flex-col">
-            <PageTransition>{children}</PageTransition>
-          </main>
-          <footer className="relative z-10 px-3 py-10 sm:px-6 overflow-hidden">
+            <SmoothScrollProvider>
+              <CursorGlow />
+              <Navbar />
+              <main className="relative z-10 flex w-full flex-1 flex-col">
+                <PageTransition>{children}</PageTransition>
+              </main>
+              <footer className="relative z-10 px-3 py-10 sm:px-6 overflow-hidden">
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 text-center">
             {/* Ornamental gradient line */}
             <div className="ornament-line w-24" />
@@ -138,8 +140,9 @@ export default function RootLayout({
               © {new Date().getFullYear()} · Handcrafted with care
             </p>
           </div>
-        </footer>
-        </AtmosphereProvider>
+              </footer>
+            </SmoothScrollProvider>
+          </AtmosphereProvider>
         </MotionProvider>
       </body>
     </html>

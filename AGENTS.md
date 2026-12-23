@@ -87,3 +87,14 @@ Setiap pengerjaan fitur atau perbaikan wajib mengikuti siklus:
   - Status kosong: `Belum ada buku di rak ini.`
   - Cuaca: `Hujan sore di Yogyakarta.`
   - Tombol audio: `Putar hujan`
+
+---
+
+## Art Direction v2 — Editorial Salon
+
+Prinsip baku untuk seluruh fase pengembangan UI berikutnya (tanpa membuang DNA palet Pink–Biru–Ungu + Navy, 4 fase OKLCH Pagi/Siang/Senja/Malam, floating Top Bar, dan `Book3D`):
+
+- **Object-first, card-last (bebas *card prison*):** Hindari membungkus Hero, daftar buku, statistik, dan ulasan ke dalam kotak membulat seragam; bangun hierarki memakai *whitespace*, garis `1px solid var(--hairline)`, dan *Swiss grid* 12-kolom.
+- **Rasio warna 75 / 20 / 5:** 75% kanvas atmosfer `--surface` + tekstur kertas tipis, 20% tinta struktur `--ink` (Navy) & garis `1px`, 5% aksen; *glassmorphism* dibatasi eksklusif untuk floating `Navbar`, Popover, dan modal/drawer aktif.
+- **Tipografi editorial:** Display `Fraunces` raksasa (`clamp(3.25rem, 6.8vw, 6.25rem)`, *leading* rapat `0.96–1.05`, *tracking* negatif `-0.03em`) dipasangkan dengan label `JetBrains Mono` `11–12px` (`+0.08em`), maksimal 1 kata *italic* per tajuk.
+- **Kurva gerak tunggal:** Gunakan `--ease-atelier` (`cubic-bezier(0.22, 1, 0.36, 1)`) untuk gerak besar dan *spring* teredam tanpa *bounce* berlebih; transisi halaman maksimal `≤350–400ms`; `<h1>` LCP wajib `opacity: 1` statis.
