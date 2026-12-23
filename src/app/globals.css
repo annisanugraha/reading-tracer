@@ -202,6 +202,20 @@
     color-mix(in oklch, var(--ink) 20%, transparent) 0%,
     transparent 70%
   );
+  --book-inner-bg: color-mix(in oklch, var(--surface-elev) 96%, var(--surface) 4%);
+  --book-inner-gutter: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--ink) 14%, transparent) 0px,
+    color-mix(in oklch, var(--ink) 5%, transparent) 8px,
+    transparent 22px
+  );
+  --book-endpaper-bg: color-mix(in oklch, var(--surface) 88%, var(--badge-blue) 12%);
+  --book-endpaper-shadow: linear-gradient(
+    270deg,
+    color-mix(in oklch, var(--ink) 16%, transparent) 0px,
+    color-mix(in oklch, var(--ink) 4%, transparent) 10px,
+    transparent 24px
+  );
   --modal-backdrop: oklch(0.18 0.045 266 / 0.45);
 
   /* ── Feather-light dual shadows ──────────────────────────── */
@@ -313,6 +327,20 @@
     ellipse at center,
     color-mix(in oklch, var(--surface) 75%, transparent) 0%,
     transparent 70%
+  );
+  --book-inner-bg: color-mix(in oklch, var(--surface-elev) 92%, var(--surface) 8%);
+  --book-inner-gutter: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--surface) 65%, transparent) 0px,
+    color-mix(in oklch, var(--surface) 24%, transparent) 10px,
+    transparent 24px
+  );
+  --book-endpaper-bg: color-mix(in oklch, var(--surface-elev) 82%, var(--badge-blue) 18%);
+  --book-endpaper-shadow: linear-gradient(
+    270deg,
+    color-mix(in oklch, var(--surface) 65%, transparent) 0px,
+    color-mix(in oklch, var(--surface) 20%, transparent) 10px,
+    transparent 24px
   );
 }
 
@@ -1350,8 +1378,21 @@ textarea {
 }
 
 .book3d-stage[data-size="lg"] {
-  --book-w: 8.5rem;
-  --book-h: 12.5rem;
+  --book-w: 12.5rem;
+  --book-h: 18.5rem;
+  perspective: 1100px;
+}
+
+.book3d-stage[data-flippable="true"] {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  border-radius: 0.75rem;
+}
+
+.book3d-stage[data-flippable="true"]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 6px;
 }
 
 /* FR-BOOK-04: Never add overflow: hidden, opacity < 1, filter, clip-path, backdrop-filter, perspective, or border-radius here */
@@ -1363,9 +1404,27 @@ textarea {
   transform-origin: center center;
 }
 
+/* FR-BOOK-04: preserve-3d wrappers must stay free of overflow:hidden, opacity<1, filter, clip-path, backdrop-filter, border-radius */
+.book3d-cover-anchor {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--spine-half));
+  pointer-events: none;
+}
+
+.book3d-cover-leaf {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  pointer-events: none;
+}
+
 .book3d-face {
   position: absolute;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   pointer-events: none;
 }
 
@@ -1373,9 +1432,55 @@ textarea {
   inset: 0;
   border-radius: 2px 6px 6px 2px;
   overflow: hidden;
-  transform: translateZ(var(--spine-half));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   box-shadow: var(--shadow-cover);
   border: 1px solid var(--hairline);
+}
+
+.book3d-face--front-back {
+  inset: 0;
+  border-radius: 6px 2px 2px 6px;
+  overflow: hidden;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-color: var(--book-endpaper-bg);
+  background-image: var(--book-endpaper-shadow);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-cover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book3d-face--inner {
+  inset: 1px 2px 1px 1px;
+  border-radius: 1px 5px 5px 1px;
+  overflow: hidden;
+  transform: translateZ(calc(var(--spine-half) - 1px));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-color: var(--book-inner-bg);
+  background-image: var(--book-inner-gutter);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+  box-shadow: var(--shadow-cover);
+}
+
+.book3d-cover-anchor--flat,
+.book3d-cover-leaf--flat {
+  transform: none !important;
+  transform-style: flat !important;
+}
+
+.book3d-cover-leaf--flat .book3d-face--front-back {
+  display: none;
+}
+
+.book3d-face--flat {
+  inset: 0;
+  transform: none !important;
 }
 
 .book3d-face--spine {
@@ -1488,17 +1593,31 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .book3d-object {
+  .book3d-object,
+  .book3d-cover-anchor,
+  .book3d-cover-leaf {
     transform: none !important;
+    transform-style: flat !important;
     transition: none !important;
     will-change: auto !important;
   }
+
+  .book3d-face--front-back {
+    display: none;
+  }
 }
 
-html[data-motion="paused"] .book3d-object {
+html[data-motion="paused"] .book3d-object,
+html[data-motion="paused"] .book3d-cover-anchor,
+html[data-motion="paused"] .book3d-cover-leaf {
   transform: none !important;
+  transform-style: flat !important;
   transition: none !important;
   will-change: auto !important;
+}
+
+html[data-motion="paused"] .book3d-face--front-back {
+  display: none;
 }
 
 /* Number ticker container */

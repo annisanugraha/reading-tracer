@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { m, AnimatePresence } from "framer-motion";
 import { useBooks } from "@/hooks/useBooks";
+import { Book3D } from "@/components/book/Book3D";
 import {
   BookForm,
   ConfirmDialog,
@@ -22,11 +23,9 @@ import {
   type BookStatus,
 } from "@/lib/types";
 import {
-  escapeAlt,
   formatAngka,
   formatTanggal,
   hitungProgress,
-  inisialJudul,
 } from "@/lib/utils";
 
 export default function DetailBukuPage() {
@@ -46,13 +45,22 @@ export default function DetailBukuPage() {
 
   const book = useMemo(() => books.find((b) => b.id === id), [books, id]);
 
+  const innerPageId = useId();
   const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+  const [isCoverOpen, setIsCoverOpen] = useState(false);
+  const bookId = book?.id ?? "";
+  const [prevBookId, setPrevBookId] = useState(bookId);
   const bookKey = book ? `${book.id}:${book.halamanTerbaca}` : "";
   const [prevBookKey, setPrevBookKey] = useState(bookKey);
   const [progressInput, setProgressInput] = useState<string>(
     book ? book.halamanTerbaca.toString() : ""
   );
+
+  if (bookId !== prevBookId) {
+    setPrevBookId(bookId);
+    setIsCoverOpen(false);
+  }
 
   if (bookKey !== prevBookKey) {
     setPrevBookKey(bookKey);
@@ -70,7 +78,7 @@ export default function DetailBukuPage() {
             transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
             className="h-7 w-7 rounded-full"
             style={{
-              border: "1.5px solid rgba(87,132,230,0.15)",
+              border: "1.5px solid color-mix(in oklch, var(--accent) 18%, transparent)",
               borderTopColor: "var(--blue-soft)",
             }}
           />
@@ -100,6 +108,15 @@ export default function DetailBukuPage() {
 
   const progress = hitungProgress(book);
   const isSelesai = book.status === "selesai";
+  const excerptText = book.review?.text?.trim()
+    ? `“${book.review.text.trim()}”`
+    : book.status === "selesai"
+    ? "Bacaan ini telah selesai dicatat."
+    : book.status === "sedang-dibaca"
+    ? "Berjalan pelan, halaman demi halaman."
+    : book.status === "mau-dibaca"
+    ? "Menunggu waktu tenang untuk dibuka."
+    : "Tersimpan sebagai jeda di rak pribadi.";
 
   function handleSaveProgress() {
     if (!book) return;
@@ -153,56 +170,137 @@ export default function DetailBukuPage() {
           aria-hidden
           className="pointer-events-none absolute top-0 left-10 right-10 h-px"
           style={{
-            background:
-              "linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)",
+            background: "var(--top-highlight-line)",
           }}
         />
 
         {/* Cover */}
         <m.div
-          initial={{ opacity: 0, scale: 0.95, rotate: -2 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
-          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.25 }}
-          className="mx-auto md:mx-0 w-[210px] shrink-0"
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+          className="mx-auto flex w-full max-w-[240px] shrink-0 flex-col items-center gap-4 md:mx-0"
         >
-          {book.coverUrl ? (
-            <div
-              className="aspect-[2/3] w-full overflow-hidden"
-              style={{
-                borderRadius: "1rem",
-                boxShadow:
-                  "0 16px 36px rgba(11,25,87,0.18), inset 0 1px 0 rgba(255,255,255,0.3)",
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={book.coverUrl}
-                alt={escapeAlt(`Cover ${book.judul}`)}
-                className="h-full w-full object-cover"
-              />
-            </div>
-          ) : (
-            <div
-              className="flex aspect-[2/3] w-full items-center justify-center"
-              style={{
-                background:
-                  "linear-gradient(135deg, #C2E1FC 0%, #5784E6 100%)",
-                borderRadius: "1rem",
-                boxShadow:
-                  "0 16px 36px rgba(11,25,87,0.18), inset 0 1px 0 rgba(255,255,255,0.35)",
-              }}
-            >
-              <span
-                className="font-display text-5xl font-normal italic"
-                style={{
-                  color: "rgba(255,255,255,0.92)",
-                  letterSpacing: "-0.04em",
-                }}
-              >
-                {inisialJudul(book.judul)}
-              </span>
-            </div>
-          )}
+          <Book3D
+            size="lg"
+            cover={book.coverUrl}
+            judul={book.judul}
+            penulis={book.penulis}
+            totalHalaman={book.totalHalaman}
+            flippable
+            isOpen={isCoverOpen}
+            onOpenChange={setIsCoverOpen}
+            innerId={innerPageId}
+            innerContent={
+              <div className="flex h-full w-full flex-col gap-2.5 p-4 text-left">
+                <div className="flex flex-col gap-1">
+                  <span
+                    className="font-mono text-[0.58rem] uppercase tracking-[0.16em]"
+                    style={{ color: "var(--ink-mid)" }}
+                  >
+                    Catatan Buku
+                  </span>
+                  <h2
+                    className="font-display line-clamp-3 text-[0.95rem] font-normal leading-snug"
+                    style={{ color: "var(--ink)" }}
+                  >
+                    {book.judul}
+                  </h2>
+                  <p
+                    className="font-display line-clamp-1 text-[0.75rem] italic"
+                    style={{ color: "var(--ink-mid)" }}
+                  >
+                    {book.penulis}
+                  </p>
+                </div>
+
+                <span
+                  aria-hidden="true"
+                  className="h-px w-full"
+                  style={{ background: "var(--hairline)" }}
+                />
+
+                <p
+                  className="font-display line-clamp-3 text-[0.72rem] italic leading-relaxed"
+                  style={{ color: "var(--ink-mid)" }}
+                >
+                  {excerptText}
+                </p>
+
+                <div className="mt-auto flex flex-col gap-2">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="font-mono text-[0.56rem] uppercase tracking-[0.12em]"
+                        style={{ color: "var(--ink-mid)" }}
+                      >
+                        Progres
+                      </span>
+                      <span
+                        className="num-ticker font-mono text-[0.6rem]"
+                        style={{ color: "var(--ink)" }}
+                      >
+                        {Math.round(progress)}%
+                      </span>
+                    </div>
+                    <div
+                      className="h-1.5 w-full overflow-hidden rounded-full"
+                      style={{ background: "var(--paper-soft)" }}
+                    >
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.min(100, Math.max(0, progress))}%`,
+                          background: "var(--accent)",
+                        }}
+                      />
+                    </div>
+                    <span
+                      className="num-ticker font-mono text-[0.58rem]"
+                      style={{ color: "var(--ink-mid)" }}
+                    >
+                      {formatAngka(book.halamanTerbaca)} /{" "}
+                      {formatAngka(book.totalHalaman)} hlm
+                    </span>
+                  </div>
+
+                  <div
+                    className="flex items-center justify-between gap-2 pt-2"
+                    style={{ borderTop: "1px solid var(--hairline)" }}
+                  >
+                    <span
+                      className="font-sans text-[0.65rem] font-medium"
+                      style={{ color: "var(--accent)" }}
+                    >
+                      {STATUS_LABELS[book.status]}
+                    </span>
+                    <span
+                      className="num-ticker font-sans text-[0.62rem]"
+                      style={{ color: "var(--ink-mid)" }}
+                    >
+                      {book.review && book.review.rating > 0
+                        ? `★ ${book.review.rating}/5`
+                        : "Belum diulas"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            }
+          />
+          <button
+            type="button"
+            onClick={() => setIsCoverOpen((prev) => !prev)}
+            aria-expanded={isCoverOpen}
+            aria-controls={innerPageId}
+            className="btn btn-paper py-2 px-4 text-xs"
+          >
+            <i
+              className={isCoverOpen ? "ri-book-line" : "ri-book-open-line"}
+              aria-hidden="true"
+              style={{ fontSize: "0.95rem" }}
+            />
+            {isCoverOpen ? "Tutup sampul" : "Intip sampul"}
+          </button>
         </m.div>
 
         {/* Info */}
@@ -243,8 +341,7 @@ export default function DetailBukuPage() {
             style={{
               background: "var(--paper-soft)",
               border: "1px solid var(--hairline)",
-              boxShadow:
-                "inset 1px 1px 3px rgba(11,25,87,0.03), inset -1px -1px 2px rgba(255,255,255,0.7)",
+              boxShadow: "var(--shadow-nm-inset)",
             }}
           >
             <Meta label="Halaman" value={formatAngka(book.totalHalaman)} />
@@ -273,9 +370,9 @@ export default function DetailBukuPage() {
               transition={{ type: "spring", stiffness: 320, damping: 18 }}
               className="btn"
               style={{
-                background: "rgba(224, 85, 85, 0.08)",
-                color: "#E05555",
-                border: "1px solid rgba(224,85,85,0.2)",
+                background: "color-mix(in oklch, var(--danger) 10%, transparent)",
+                color: "var(--danger)",
+                border: "1px solid color-mix(in oklch, var(--danger) 30%, transparent)",
               }}
             >
               <i
@@ -300,8 +397,7 @@ export default function DetailBukuPage() {
           aria-hidden
           className="pointer-events-none absolute top-0 left-10 right-10 h-px"
           style={{
-            background:
-              "linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)",
+            background: "var(--top-highlight-line)",
           }}
         />
         <div className="eyebrow mb-3">Progress</div>
@@ -472,8 +568,7 @@ function ReviewSection({
         aria-hidden
         className="pointer-events-none absolute top-0 left-10 right-10 h-px"
         style={{
-          background:
-            "linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)",
+          background: "var(--top-highlight-line)",
         }}
       />
       <div className="eyebrow mb-3">Impressions</div>
@@ -487,7 +582,7 @@ function ReviewSection({
           style={{
             background: "var(--paper-soft)",
             border: "1px solid var(--hairline)",
-            boxShadow: "inset 1px 1px 3px rgba(11,25,87,0.03)",
+            boxShadow: "var(--shadow-nm-inset)",
           }}
         >
           <i
@@ -586,7 +681,7 @@ function ModalShell({
       transition={{ duration: 0.4 }}
       className="fixed inset-0 z-[100] flex items-center justify-center px-4 py-8"
       style={{
-        background: "rgba(11,25,87,0.35)",
+        background: "var(--modal-backdrop)",
         backdropFilter: "blur(14px)",
         WebkitBackdropFilter: "blur(14px)",
       }}
@@ -606,13 +701,12 @@ function ModalShell({
         }}
         className="relative w-full max-w-lg overflow-hidden"
         style={{
-          background: "rgba(255,255,255,0.92)",
+          background: "var(--glass-base)",
           backdropFilter: "blur(36px) saturate(1.6)",
           WebkitBackdropFilter: "blur(36px) saturate(1.6)",
           borderRadius: "1.25rem",
-          border: "1px solid rgba(255,255,255,0.95)",
-          boxShadow:
-            "0 30px 80px rgba(11,25,87,0.22), 0 8px 28px rgba(11,25,87,0.08)",
+          border: "1px solid var(--glass-border)",
+          boxShadow: "var(--shadow-modal)",
         }}
         onClick={(e) => e.stopPropagation()}
       >
