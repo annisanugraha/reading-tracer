@@ -44,15 +44,35 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const reduceMotion = Boolean(prefersReduced || motionPaused);
 
   const reduceMotionRef = useRef(reduceMotion);
+  const timerRef = useRef<number | null>(null);
+
+  const clearPendingTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     reduceMotionRef.current = reduceMotion;
-  }, [reduceMotion]);
+    if (reduceMotion) {
+      clearPendingTimer();
+    }
+  }, [reduceMotion, clearPendingTimer]);
+
+  useEffect(() => {
+    return () => {
+      clearPendingTimer();
+    };
+  }, [clearPendingTimer]);
 
   const [phase, setPhase] = useState<TransitionPhase>("idle");
   const [targetPath, setTargetPath] = useState<string>(pathname ?? "/");
 
   const handleLeave = useCallback(
     (next: () => void, from?: string, to?: string) => {
+      clearPendingTimer();
+
       if (reduceMotionRef.current) {
         setPhase("idle");
         next();
@@ -62,47 +82,55 @@ export function PageTransition({ children }: { children: ReactNode }) {
       setTargetPath(to ?? from ?? "/");
       setPhase("leaving");
 
-      const timer = window.setTimeout(() => {
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
         next();
       }, LEAVE_MS);
 
       return () => {
-        window.clearTimeout(timer);
+        clearPendingTimer();
       };
     },
-    []
+    [clearPendingTimer]
   );
 
-  const handleEnter = useCallback((next: () => void) => {
-    if (reduceMotionRef.current) {
-      setPhase("idle");
-      next();
-      return;
-    }
+  const handleEnter = useCallback(
+    (next: () => void) => {
+      clearPendingTimer();
 
-    setPhase("entering");
+      if (reduceMotionRef.current) {
+        setPhase("idle");
+        next();
+        return;
+      }
 
-    const timer = window.setTimeout(() => {
-      setPhase("idle");
-      next();
-    }, ENTER_MS);
+      setPhase("entering");
 
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, []);
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        setPhase("idle");
+        next();
+      }, ENTER_MS);
 
+      return () => {
+        clearPendingTimer();
+      };
+    },
+    [clearPendingTimer]
+  );
+
+  const activePhase: TransitionPhase = reduceMotion ? "idle" : phase;
   const curtainBackground = curtainFor(targetPath);
 
   const curtainAnimate =
-    phase === "leaving"
+    activePhase === "leaving"
       ? { scaleY: 1, opacity: 1 }
       : { scaleY: 0, opacity: 0 };
 
   const curtainTransition =
-    phase === "leaving"
+    activePhase === "leaving"
       ? { duration: LEAVE_MS / 1000, ease: EASE_ATELIER }
-      : phase === "entering"
+      : activePhase === "entering"
       ? { duration: ENTER_MS / 1000, ease: EASE_ATELIER }
       : { duration: 0 };
 
@@ -115,7 +143,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
         animate={curtainAnimate}
         transition={curtainTransition}
         style={{
-          transformOrigin: phase === "leaving" ? "bottom" : "top",
+          transformOrigin: activePhase === "leaving" ? "bottom" : "top",
           background: curtainBackground,
         }}
         className="pointer-events-none fixed inset-0 z-30"

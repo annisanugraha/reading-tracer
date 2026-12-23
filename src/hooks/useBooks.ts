@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Book, BookInput, BookStatus } from "@/lib/types";
 import {
   supabase,
@@ -17,6 +17,8 @@ import { hariIniIso } from "@/lib/utils";
  *
  * Kontrak:
  * - books: daftar buku terurut sesuai urutan dari DB
+ * - siap: menandai fetch awal selesai
+ * - error: pesan galat terakhir (jika ada) tanpa memicu Next.js Dev Overlay
  * - tambah: tambah buku baru (+ optional review), return id
  * - ubah: edit buku berdasarkan id (partial merge)
  * - hapus: hapus buku berdasarkan id (review ikut terhapus via FK cascade)
@@ -24,30 +26,58 @@ import { hariIniIso } from "@/lib/utils";
  * - updateStatus: ubah status + auto-set tanggalSelesai kalau jadi "selesai"
  * - simpanReview: upsert review (otomatis timestamp updated_at di DB)
  * - muatUlang: refetch dari Supabase
- *
- * Catatan migrasi dari localStorage:
- * - tambah sekarang async (return Promise<string>) — UI call site di koleksi/page.tsx sudah di-await.
- * - Siap hanya menandai fetch awal selesai, bukan persistensi sinkron.
  */
 const USER_ID = process.env.NEXT_PUBLIC_SUPABASE_USER_ID ?? "";
+
+function logDevWarning(scope: string, detail: unknown) {
+  if (process.env.NODE_ENV !== "production") {
+    const message = detail instanceof Error ? detail.message : String(detail);
+    console.warn(`[${scope}]`, message);
+  }
+}
 
 export function useBooks() {
   const [books, setBooks] = useState<Book[]>([]);
   const [siap, setSiap] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+  const fetchSeqRef = useRef(0);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const muatUlang = useCallback(async () => {
+    const seq = ++fetchSeqRef.current;
+
     if (!USER_ID) {
-      console.error("useBooks.muatUlang: NEXT_PUBLIC_SUPABASE_USER_ID kosong");
-      setBooks([]);
-      setSiap(true);
+      if (mountedRef.current && seq === fetchSeqRef.current) {
+        setBooks([]);
+        setError("NEXT_PUBLIC_SUPABASE_USER_ID kosong");
+        setSiap(true);
+      }
+      logDevWarning("useBooks.muatUlang", "NEXT_PUBLIC_SUPABASE_USER_ID kosong");
       return;
     }
+
     try {
-      const { data, error } = await supabase
+      const { data, error: queryError } = await supabase
         .from("books")
         .select("*, reviews(*)")
         .eq("user_id", USER_ID);
-      if (error) throw error;
+
+      if (!mountedRef.current || seq !== fetchSeqRef.current) return;
+
+      if (queryError) {
+        setBooks([]);
+        setError(queryError.message);
+        logDevWarning("useBooks.muatUlang", queryError.message);
+        return;
+      }
+
       const list = (data ?? []).map((row) =>
         bookRowToUi({
           ...row,
@@ -57,38 +87,42 @@ export function useBooks() {
         })
       );
       setBooks(list);
+      setError(null);
     } catch (err) {
-      console.error(
-        "useBooks.muatUlang:",
-        err instanceof Error ? err.message : err
-      );
+      if (!mountedRef.current || seq !== fetchSeqRef.current) return;
+      const message =
+        err instanceof Error ? err.message : "Gagal memuat data buku";
+      setBooks([]);
+      setError(message);
+      logDevWarning("useBooks.muatUlang", message);
     } finally {
-      setSiap(true);
+      if (mountedRef.current && seq === fetchSeqRef.current) {
+        setSiap(true);
+      }
     }
   }, []);
 
   useEffect(() => {
     // Initial fetch on mount. Lint rule react-hooks/set-state-in-effect flags
     // async setState in effects, but this is the canonical data-fetch pattern.
-    // Three pre-existing call sites in koleksi pages follow the same shape.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    muatUlang();
+    void muatUlang();
   }, [muatUlang]);
 
   const tambah = useCallback(
     async (input: BookInput): Promise<string> => {
       if (!USER_ID) {
-        console.error("useBooks.tambah: USER_ID kosong");
+        logDevWarning("useBooks.tambah", "USER_ID kosong");
         return "";
       }
       try {
         const insertPayload = bookInputToRowInsert(input, USER_ID);
-        const { data, error } = await supabase
+        const { data, error: insertError } = await supabase
           .from("books")
           .insert(insertPayload)
           .select("id")
           .single();
-        if (error) throw error;
+        if (insertError) throw insertError;
         const newId = data.id;
 
         if (input.review) {
@@ -106,10 +140,7 @@ export function useBooks() {
         await muatUlang();
         return newId;
       } catch (err) {
-        console.error(
-          "useBooks.tambah:",
-          err instanceof Error ? err.message : err
-        );
+        logDevWarning("useBooks.tambah", err);
         return "";
       }
     },
@@ -120,17 +151,14 @@ export function useBooks() {
     async (id: string, patch: Partial<Book>): Promise<void> => {
       try {
         const updatePayload = bookPatchToRowUpdate(patch);
-        const { error } = await supabase
+        const { error: updateError } = await supabase
           .from("books")
           .update(updatePayload)
           .eq("id", id);
-        if (error) throw error;
+        if (updateError) throw updateError;
         await muatUlang();
       } catch (err) {
-        console.error(
-          "useBooks.ubah:",
-          err instanceof Error ? err.message : err
-        );
+        logDevWarning("useBooks.ubah", err);
       }
     },
     [muatUlang]
@@ -139,14 +167,14 @@ export function useBooks() {
   const hapus = useCallback(
     async (id: string): Promise<void> => {
       try {
-        const { error } = await supabase.from("books").delete().eq("id", id);
-        if (error) throw error;
+        const { error: deleteError } = await supabase
+          .from("books")
+          .delete()
+          .eq("id", id);
+        if (deleteError) throw deleteError;
         await muatUlang();
       } catch (err) {
-        console.error(
-          "useBooks.hapus:",
-          err instanceof Error ? err.message : err
-        );
+        logDevWarning("useBooks.hapus", err);
       }
     },
     [muatUlang]
@@ -194,21 +222,18 @@ export function useBooks() {
   const simpanReview = useCallback(
     async (id: string, review: { rating: number; text: string }): Promise<void> => {
       if (!USER_ID) {
-        console.error("useBooks.simpanReview: USER_ID kosong");
+        logDevWarning("useBooks.simpanReview", "USER_ID kosong");
         return;
       }
       try {
         const payload = reviewToRow(review, id, USER_ID);
-        const { error } = await supabase
+        const { error: upsertError } = await supabase
           .from("reviews")
           .upsert(payload, { onConflict: "book_id" });
-        if (error) throw error;
+        if (upsertError) throw upsertError;
         await muatUlang();
       } catch (err) {
-        console.error(
-          "useBooks.simpanReview:",
-          err instanceof Error ? err.message : err
-        );
+        logDevWarning("useBooks.simpanReview", err);
       }
     },
     [muatUlang]
@@ -244,6 +269,7 @@ export function useBooks() {
   return {
     books,
     siap,
+    error,
     tambah,
     ubah,
     hapus,

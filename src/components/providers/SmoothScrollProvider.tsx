@@ -13,6 +13,8 @@ const LENIS_OPTIONS: LenisOptions = {
   smoothWheel: true,
   syncTouch: false,
   autoRaf: true,
+  allowNestedScroll: true,
+  respectReducedMotion: true,
 };
 
 function subscribeReducedMotion(callback: () => void) {
@@ -41,13 +43,14 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const isReaderRoute = pathname?.startsWith("/baca") ?? false;
   const shouldDisable = motionPaused || prefersReducedMotion || isReaderRoute;
 
-  if (shouldDisable) {
-    return <>{children}</>;
-  }
-
   return (
-    <ReactLenis root options={LENIS_OPTIONS}>
+    <>
+      {!shouldDisable && (
+        <ReactLenis root options={LENIS_OPTIONS}>
+          <></>
+        </ReactLenis>
+      )}
       {children}
-    </ReactLenis>
+    </>
   );
 }
