@@ -40,8 +40,10 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     getReducedMotionServerSnapshot
   );
 
+  const isHeroRoute = pathname === "/";
   const isReaderRoute = pathname?.startsWith("/baca") ?? false;
-  const shouldDisable = motionPaused || prefersReducedMotion || isReaderRoute;
+  const shouldDisable =
+    motionPaused || prefersReducedMotion || isHeroRoute || isReaderRoute;
 
   return (
     <>

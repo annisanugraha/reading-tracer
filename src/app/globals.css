@@ -1943,3 +1943,52 @@ html[data-motion="paused"] .book3d-face--front-back {
   align-items: center;
   justify-content: center;
 }
+
+/* ================================================================
+   STAGE 2 — HERO 100SVH SPLIT-SCREEN (quynh.moe adaptation)
+   ================================================================ */
+
+.hero-split-shell {
+  min-height: 100svh;
+  height: auto;
+  overflow: visible;
+}
+
+@media (min-width: 1024px) {
+  .hero-split-shell {
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  html:has(.hero-split-shell),
+  body:has(.hero-split-shell) {
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  body:has(.hero-split-shell) footer {
+    display: none;
+  }
+}
+
+.hero-showcase-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-strong) transparent;
+}
+
+.hero-showcase-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.hero-showcase-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.hero-showcase-scroll::-webkit-scrollbar-thumb {
+  background: var(--hairline-strong);
+  border-radius: 9999px;
+}
+
+.hero-italic-safe {
+  padding-right: 0.14em;
+}
