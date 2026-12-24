@@ -145,24 +145,7 @@ export default function DashboardPage() {
   const isHeroActive = Boolean(sedangDibaca[0]);
 
   if (!siap) {
-    return (
-      <div className="flex min-h-dvh w-full flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
-        <m.div
-          animate={reduceMotion ? undefined : { rotate: 360 }}
-          transition={
-            reduceMotion
-              ? undefined
-              : { duration: 2, repeat: Infinity, ease: "linear" }
-          }
-          className="h-7 w-7 rounded-full"
-          style={{
-            border: "1.5px solid var(--border-control)",
-            borderTopColor: "var(--accent)",
-          }}
-        />
-        <p className="editorial-kicker">Menyiapkan ruang baca…</p>
-      </div>
-    );
+    return <div className="min-h-dvh w-full flex-1" aria-busy="true" />;
   }
 
   const listInitial = reduceMotion ? false : "hidden";

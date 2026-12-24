@@ -28,6 +28,7 @@ import { hariIniIso } from "@/lib/utils";
  * - muatUlang: refetch dari Supabase
  */
 const USER_ID = process.env.NEXT_PUBLIC_SUPABASE_USER_ID ?? "";
+let cachedBooks: Book[] | null = null;
 
 function logDevWarning(scope: string, detail: unknown) {
   if (process.env.NODE_ENV !== "production") {
@@ -37,11 +38,17 @@ function logDevWarning(scope: string, detail: unknown) {
 }
 
 export function useBooks() {
-  const [books, setBooks] = useState<Book[]>([]);
-  const [siap, setSiap] = useState(false);
+  const [books, setBooks] = useState<Book[]>(() => cachedBooks ?? []);
+  const [siap, setSiap] = useState<boolean>(() => cachedBooks !== null);
   const [error, setError] = useState<string | null>(null);
   const mountedRef = useRef(true);
   const fetchSeqRef = useRef(0);
+
+  useEffect(() => {
+    if (siap) {
+      cachedBooks = books;
+    }
+  }, [books, siap]);
 
   useEffect(() => {
     mountedRef.current = true;

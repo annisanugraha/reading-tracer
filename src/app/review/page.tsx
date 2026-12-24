@@ -57,26 +57,7 @@ export default function ReviewPage() {
         reviewed.length;
 
   if (!siap) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <m.div
-            animate={reduceMotion ? undefined : { rotate: 360 }}
-            transition={
-              reduceMotion
-                ? undefined
-                : { duration: 2, repeat: Infinity, ease: "linear" }
-            }
-            className="h-7 w-7 rounded-full"
-            style={{
-              border: "1.5px solid var(--border-control)",
-              borderTopColor: "var(--accent)",
-            }}
-          />
-          <p className="editorial-kicker">Memuat jurnal review…</p>
-        </div>
-      </div>
-    );
+    return <div className="min-h-[60vh]" aria-busy="true" />;
   }
 
   return (
